@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.16)
+project(factory_mapping_c LANGUAGES C)
+
+find_package(ament_cmake REQUIRED)
+add_library(factory_mapping_c SHARED src/occupancy.c src/slam.c)
+target_compile_features(factory_mapping_c PRIVATE c_std_11)
+target_compile_options(factory_mapping_c PRIVATE -Wall -Wextra -Wpedantic)
+target_include_directories(factory_mapping_c PRIVATE include)
+target_link_libraries(factory_mapping_c PRIVATE m)
+install(TARGETS factory_mapping_c LIBRARY DESTINATION lib)
+ament_package()

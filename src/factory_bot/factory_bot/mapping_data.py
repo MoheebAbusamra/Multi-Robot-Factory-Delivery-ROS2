@@ -9,8 +9,10 @@ import numpy as np
 import yaml
 
 from factory_bot.ogm import OccupancyGridMapper
+from factory_bot.slam import CorrelativeSlam
 
 MODES = ('slam', 'ogm', 'slam_ogm', 'compare')
+MAPPING_BACKENDS = ('toolbox', 'python', 'c')
 
 
 def compose(a, b):
@@ -25,15 +27,23 @@ def inverse(a):
 
 
 class MappingData:
-    def __init__(self, mode, anchor, resolution=.05, origin=(-1.3,-1.3), width=16.6, height=14.6):
+    def __init__(self, mode, anchor, resolution=.05, origin=(-1.3,-1.3), width=16.6, height=14.6,
+                 backend='toolbox'):
         if mode not in MODES: raise ValueError('Unknown mapping mode')
+        if backend not in MAPPING_BACKENDS: raise ValueError('Unknown mapping implementation')
         if len(anchor) != 3 or not all(math.isfinite(v) for v in anchor): raise ValueError('Invalid survey anchor')
         self.mode = mode; self.anchor = tuple(anchor); self.res = resolution; self.origin = tuple(origin)
+        self.backend = backend
         self.width = round(width/resolution); self.height = round(height/resolution)
         self.odom_origin = None; self.scans = 0; self.pose_pairs = 0; self.truth_pairs = 0
         self.slam = None; self.slam_maps = 0; self.slam_poses = 0; self.last_hybrid_stamp = -1
         self.cache = OrderedDict()
-        make = lambda: OccupancyGridMapper(width_m=width,height_m=height,resolution=resolution,
+        grid_class, slam_class = OccupancyGridMapper, CorrelativeSlam
+        if backend == 'c':
+            from factory_bot.native_mapping import NativeOccupancyGrid, NativeSlam
+            grid_class, slam_class = NativeOccupancyGrid, NativeSlam
+        self.matcher = slam_class(width, height, resolution, origin) if self.uses_slam and not self.uses_toolbox else None
+        make = lambda: grid_class(width_m=width,height_m=height,resolution=resolution,
             origin=origin,max_range=12.,sensor_offset=.10)
         self.odom = make() if mode != 'slam' else None
         self.hybrid = make() if mode == 'slam_ogm' else None
@@ -41,6 +51,9 @@ class MappingData:
 
     @property
     def uses_slam(self): return self.mode != 'ogm'
+
+    @property
+    def uses_toolbox(self): return self.uses_slam and self.backend == 'toolbox'
 
     def local_odom(self, pose):
         if self.odom_origin is None: self.odom_origin = tuple(pose)
@@ -56,6 +69,12 @@ class MappingData:
             self.truth.update(*truth, *scan); self.truth_pairs += 1
         self.cache[stamp] = scan
         while len(self.cache) > 400: self.cache.popitem(last=False)
+        if self.matcher is not None:
+            pose, integrated = self.matcher.update(canonical, scan)
+            self.slam_maps += int(integrated)
+            self.add_slam_pose(stamp, compose(inverse(self.anchor), pose))
+            return pose
+        return canonical if not self.uses_slam else None
 
     def add_slam_pose(self, stamp, pose):
         self.slam_poses += 1
@@ -89,6 +108,7 @@ class MappingData:
     def datasets(self):
         result={}
         if self.slam is not None: result['slam']=self.slam
+        if self.matcher is not None and self.slam_maps: result['slam']=self.matcher.to_occupancy()
         if self.odom is not None: result['ogm_odom']=self.odom.to_occupancy()
         if self.hybrid is not None and self.pose_pairs>=2: result['ogm_slam']=self.hybrid.to_occupancy()
         if self.truth is not None and self.truth_pairs>=2: result['ogm_truth']=self.truth.to_occupancy()
@@ -103,8 +123,10 @@ class MappingData:
     def save(self, directory, session_id):
         folder=Path(directory);folder.mkdir(parents=True,exist_ok=True)
         datasets=self.datasets();outputs=[]
-        labels={'slam':'SLAM Toolbox','ogm_odom':'OGM / wheel odometry',
-                'ogm_slam':'SLAM + OGM / online SLAM poses','ogm_truth':'OGM / simulator reference'}
+        implementation = 'C' if self.backend == 'c' else 'Python'
+        labels={'slam':'SLAM Toolbox' if self.uses_toolbox else 'SLAM / '+implementation,
+                'ogm_odom':'OGM / wheel odometry / '+implementation,
+                'ogm_slam':'SLAM + OGM / '+implementation,'ogm_truth':'OGM / simulator reference'}
         for name, values in datasets.items():
             if not np.any(values>=65) or not np.any((values>=0)&(values<=19)): continue
             pixels=np.full(values.shape,205,dtype=np.uint8)
@@ -121,7 +143,7 @@ class MappingData:
                 'image_sha256':hashlib.sha256(content).hexdigest()})
         required='slam' if self.mode in ('slam','compare') else 'ogm_odom' if self.mode=='ogm' else 'ogm_slam'
         success=self.scans>=10 and required in [p['kind'] for p in outputs]
-        report={'session_id':session_id,'mode':self.mode,'success':success,'maps':outputs,
+        report={'session_id':session_id,'mode':self.mode,'backend':self.backend,'success':success,'maps':outputs,
             'scans':self.scans,'slam_pose_messages':self.slam_poses,'hybrid_pairs':self.pose_pairs,
             'truth_pairs':self.truth_pairs,'anchor':self.anchor,'odom_origin':self.odom_origin,
             'frame':'map = Gazebo world - (1, 1)','primary_kind':required,

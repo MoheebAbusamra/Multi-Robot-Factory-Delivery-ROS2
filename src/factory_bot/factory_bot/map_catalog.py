@@ -10,6 +10,7 @@ import yaml
 from PIL import Image
 
 from factory_bot.map_source import resolve_map_yaml
+from factory_bot.navigation_policies import POLICY_MODES
 
 
 @dataclass
@@ -94,7 +95,8 @@ def robot_options(raw, robots, kind):
                 raise ValueError('Initial poses require finite x, y, yaw')
             value[:] = [float(v) for v in value]
         elif (not isinstance(value, dict) or set(value) != {'algorithm', 'controller'} or
-              value['algorithm'] not in ('astar', 'dijkstra', 'bfs') or value['controller'] not in ('pid', 'pure_pursuit')):
+              value['algorithm'] not in ('astar', 'dijkstra', 'bfs') or
+              value['controller'] not in ('pid', 'pure_pursuit') + POLICY_MODES):
             raise ValueError('Invalid robot navigation defaults')
     return values
 

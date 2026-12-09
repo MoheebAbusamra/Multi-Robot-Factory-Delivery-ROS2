@@ -1,0 +1,9 @@
+# Logging for pyswarms, read through its LOG_CFG variable by navigation_policies.ParticleSwarm.
+# pyswarms' own default would add console and report.log handlers to the root logger on every
+# optimizer it creates. This incremental config only quietens pyswarms' loggers and changes
+# nothing else.
+version: 1
+incremental: true
+loggers:
+  pyswarms:
+    level: WARNING

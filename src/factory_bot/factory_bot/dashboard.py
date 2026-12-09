@@ -480,17 +480,18 @@ class Dashboard(QMainWindow):
         initial=self.state.snapshot()['values'].get(SETTINGS_TOPIC,{})
         common=settings_consensus(initial.get('nodes',{}))
         controls={};row=QHBoxLayout();row.setSpacing(16)
-        for key,title,options in [('algorithm','Routing algorithm',PLANNERS),('controller','Path controller',CONTROLLERS)]:
+        for key,title,options in [('algorithm','Global router',PLANNERS),('controller','Navigation mode',CONTROLLERS)]:
             col=QVBoxLayout();col.setSpacing(8);col.addWidget(text_label(title,12,TEXT,True))
             combo=QComboBox();combo.setAccessibleName(title);combo.setObjectName('navigation_'+key)
-            for label,value in options:combo.addItem(label,value)
+            for label,value in options:
+                combo.addItem('Normal · '+label if value in ('pure_pursuit','pid') else label,value)
             value=common.get(key)
             if value is not None:combo.setCurrentIndex(combo.findData(value))
             elif initial.get('nodes'):
                 combo.insertItem(0,'Mixed / choose one',None);combo.setCurrentIndex(0)
             controls[key]=combo;col.addWidget(combo);row.addLayout(col,1)
         box.addLayout(row)
-        detail=text_label('A*: heuristic search  /  Dijkstra: path cost  /  BFS: grid steps\nPID: heading correction  /  Pure pursuit: path lookahead',11,MUTED,False,True)
+        detail=text_label('A*: heuristic search  /  Dijkstra: path cost  /  BFS: grid steps\nPID: heading correction  /  Pure pursuit: path lookahead (both follow the router\'s route)\nDouble DQN, PPO, PSO: planner-free, no route; they steer from the lidar and zone beams to the goal, so the router is not used\n(C) / (Rust): the same policy trained and run natively in C or Rust',11,MUTED,False,True)
         detail.setWordWrap(True);box.addWidget(detail)
         current=Card('SAMPLE DEFAULTS' if self.state.preview else 'READ FROM ROS');current_values=text_label('',12,TEXT,False,True)
         current_values.setWordWrap(True);current_values.setMinimumHeight(current_values.fontMetrics().lineSpacing()*3+8)

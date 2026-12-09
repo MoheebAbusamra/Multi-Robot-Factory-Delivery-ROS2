@@ -24,7 +24,9 @@ class NavTest(Node):
         self.declare_parameter("controller", "pure_pursuit")
         self.declare_parameter("algorithm", "astar")
         self.declare_parameter("tour", ["TOOL_CRIB", "STORES", "ASSEMBLY_A", "ASSEMBLY_B", "HOME_1"])
-        self.declare_parameter("goal_timeout", 240.0)                 # simulated seconds per goal
+        # simulated seconds per goal: longer than the navigator's 240 s planner-free limit, so a leg
+        # that runs out of time records the navigator's own result rather than the previous leg's
+        self.declare_parameter("goal_timeout", 270.0)
         get = lambda n: self.get_parameter(n).value                  # noqa: E731
         self.robot, self.controller, self.algorithm = get("robot"), get("controller"), get("algorithm")
         self.tour, self.timeout = list(get("tour")), get("goal_timeout")
@@ -46,6 +48,8 @@ class NavTest(Node):
     def tick(self):
         if self.finished or self.status is None:             # navigator not heard from yet
             return
+        if self.goal_pub.get_subscription_count() == 0:       # its goal topic not connected yet: a goal
+            return                                            # published now would be lost
         goal = self.status.get("goal") or {}
         if self.waiting_for is None:                          # send the next goal
             if self.next_goal >= len(self.tour):
@@ -63,7 +67,7 @@ class NavTest(Node):
                 and self.status["state"] in ("ARRIVED", "FAILED"))
         if done or self.now() - self.sent_at > self.timeout:
             row = {k: goal.get(k) for k in COLUMNS}
-            row.update(robot=self.robot, name=self.waiting_for, algorithm=self.algorithm,
+            row.update(robot=self.robot, name=self.waiting_for, algorithm=goal.get("algorithm") or self.algorithm,
                        controller=self.controller, result=self.status["state"] if done else "TIMEOUT")
             self.rows.append(row)
             self.get_logger().info(f"  {row['result']}: {row['travel_s']} s, goal error {row['goal_error_m']} m, "

@@ -10,6 +10,8 @@ You give the system delivery jobs ("take a part from STORES to ASSEMBLY_A"). A f
 
 A traffic manager keeps the two robots from blocking each other. Emergencies jump the queue. Everything can be watched and controlled from a desktop dashboard.
 
+The dashboard offers Normal navigation (A\*/Dijkstra/BFS route + Pure Pursuit/PID) and three planner-free modes in the style of the course's Labs 7-9: Double DQN, PPO and Particle Swarm Optimization steer straight from the lidar (plus "zone beams" for the restricted zones) to the goal, with no route, each in Python, C and Rust versions. Lab 9's hybrid is there too: gap following drives, and the learned policy takes over when the robot is stuck or close to an obstacle. Mapping runs in Python, C or legacy SLAM Toolbox. See [setup, test steps and benchmark results](docs/navigation-mapping-modes.md).
+
 Everything runs inside ROS 2 and Gazebo; there is no standalone simulator.
 
 ---
@@ -43,6 +45,7 @@ Everything runs inside ROS 2 and Gazebo; there is no standalone simulator.
 | **Localization** | Each robot works out where it is on the map with **ICP** (Iterative Closest Point): it lines up its lidar scan with the walls on the map. |
 | **Planning** | **A\*** (or Dijkstra or BFS) on a grid where the walls are grown by the robot's radius, so the robot can be treated as a single point. Restricted and slow zones are part of the grid. |
 | **Path following** | **Pure Pursuit** (the default) or **PID** turns the route into speed and steering commands. |
+| **Planner-free modes** | **Double DQN**, **PPO** and **PSO** get no route: every 0.1 s they see 24 lidar beams (with the restricted zones added as virtual "zone beams"), the goal's distance and bearing and their own speed, and choose the speed and turn rate themselves (course Labs 7-9). They are trained in random factory-like arenas, never on the factory map. Python, C and Rust versions of each. In the factory they reach goals in the open but stall when a long obstacle or zone lies across the straight line, where the A\* route is still needed. Lab 9's hybrid modes (`hybrid_double_dqn`, `hybrid_ppo_c`, ...) drive by gap following and hand over to the policy when stuck or close to an obstacle; in the Gazebo tour seven of the nine reached all five stations (Gap + PPO reached 3, Gap + PSO (Rust) 4). |
 | **Obstacles** | Anything not on the map makes the robot stop, wait 3 s, look again, and then replan around it. If it is stuck, it may back up briefly. |
 | **Fleet manager** | Keeps the job queue (emergency > urgent > routine) and gives each job to the best robot. Emergencies can interrupt a busy robot. |
 | **Traffic manager** | Gives right of way, waits at busy stations, keeps a following distance, and asks a robot to step aside when it blocks the other. |
@@ -299,8 +302,8 @@ Restart with different choices:
 
 | Option | Values |
 |---|---|
-| `controller` | `pure_pursuit` (default), `pid` |
-| `algorithm` | `astar` (default), `dijkstra`, `bfs` |
+| `controller` | `pure_pursuit` (default), `pid`, or a planner-free mode: `double_dqn`, `ppo`, `pso` (add `_c` or `_rust` for the C or Rust version), `gap` (gap following), or a Lab 9 hybrid `hybrid_<mode>` such as `hybrid_ppo_c` |
+| `algorithm` | `astar` (default), `dijkstra`, `bfs` (not used by the planner-free modes) |
 | `allocation` | `greedy` (default), `optimal` |
 
 Send the demo jobs and compare `jobs.csv` between runs. For each goal, `/robot1/nav_status` also reports planning time, cells explored, path length and how far the robot strayed from the route.
@@ -348,8 +351,8 @@ All options are passed to `./run.sh` as `name:=value`.
 | `rviz` | `false` | Open RViz |
 | `movers` | `true` | Forklift and workers move |
 | `traffic` | `true` | Traffic manager on |
-| `controller` | `pure_pursuit` | `pure_pursuit` or `pid` |
-| `algorithm` | `astar` | `astar`, `dijkstra` or `bfs` |
+| `controller` | `pure_pursuit` | `pure_pursuit`, `pid`, or planner-free `double_dqn`, `ppo`, `pso` (also `_c` / `_rust`), `gap`, `hybrid_<mode>` |
+| `algorithm` | `astar` | `astar`, `dijkstra` or `bfs` (ignored by the planner-free modes) |
 | `allocation` | `greedy` | `greedy` or `optimal` job assignment |
 | `map` | `factory_map.yaml` | Absolute path of a saved map YAML used by the whole fleet |
 | `cameras` | `true` | Robot RGB cameras on |
@@ -401,7 +404,7 @@ All files go to `~/factory_ws/results/`.
 | `loc_check_*.csv` | `loc_check` | Localization error (ICP position vs true position) |
 | `traffic_test.csv` | `traffic_test` | Head-on / parked-on-goal / same-way test results |
 | `planner_benchmark.csv`, `planner_example.png` | `plan_benchmark` | BFS vs Dijkstra vs A* on every station pair |
-| `tracking_benchmark.csv`, `tracking_example.png` | `track_benchmark` | PID vs Pure Pursuit on every station pair |
+| `tracking_benchmark.csv`, `tracking_example.png` | `track_benchmark` | PID and Pure Pursuit (on the A* route) and the planner-free modes (no route) on every station pair |
 | `planning_grid.png` | `show_grid` | Picture of the planning grid |
 
 > Some result files already in the repository were recorded on an earlier version of the factory layout. Re-run the tools to get numbers for the current layout.
@@ -417,7 +420,9 @@ Dashboard / send_job --/delivery_request--> fleet_manager --/robot1/goto--> navi
                                                                               |  A* plans a route
                                                                               |  /robot1/plan --> traffic_manager
                                                                               v
-                       Gazebo robot <--/robot1/cmd_vel-- navigator (Pure Pursuit / PID, 20x per second)
+                       Gazebo robot <--/robot1/cmd_vel-- navigator (Pure Pursuit / PID, 20x per second;
+                                                         planner-free modes: no A* route, the policy
+                                                         steers from lidar + zone beams every 0.1 s)
                        Gazebo robot --/robot1/scan, /robot1/odom--> icp_localizer --TF map->odom--> navigator
 navigator --/robot1/nav_status--> fleet_manager, traffic_manager, dashboard
 traffic_manager --/robot1/traffic (go / wait / aside)--> navigator
@@ -441,7 +446,7 @@ fleet_manager --/fleet/state--> dashboard, traffic_manager, cargo_manager
 ### Making the map vs using the map
 
 - **Making the map** happens once. The default map is generated from the factory geometry. The Mapping studio can build alternatives with SLAM or OGM.
-- **Using the map** happens all the time: ICP answers "where am I?", A\* answers "which way?", Pure Pursuit or PID answers "how do I steer?". Lidar handles anything not on the map.
+- **Using the map** happens all the time: ICP answers "where am I?", A\* answers "which way?", Pure Pursuit or PID answers "how do I steer?". Lidar handles anything not on the map. The planner-free modes skip "which way?": they only use the map to know where they are (ICP) and where the restricted zones are (zone beams), and find their own way from the lidar.
 
 ---
 
@@ -492,7 +497,8 @@ python3 -m pytest test/test_{controllers,icp,live_layer,ogm,planners,planning_gr
 ```bash
 ros2 run factory_bot show_grid          # picture of the planning grid + station checks
 ros2 run factory_bot plan_benchmark     # BFS vs Dijkstra vs A*
-ros2 run factory_bot track_benchmark    # PID vs Pure Pursuit
+ros2 run factory_bot track_benchmark    # PID, Pure Pursuit (A* route) vs planner-free Double DQN, PPO, PSO (Python, C, Rust)
+ros2 run factory_bot benchmark_navigation  # Python vs C vs Rust: same results, speed, held-out arena scores
 ```
 
 **Measurements in the running simulation.** Run these while the demo is running and the robots are idle:

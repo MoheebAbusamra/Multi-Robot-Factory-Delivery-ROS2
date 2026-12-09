@@ -1,0 +1,39 @@
+driving 21 station-to-station trips with PID, Pure Pursuit, Double DQN, PPO, PSO, Double DQN (C), PPO (C), PSO (C), Double DQN (Rust), PPO (Rust), PSO (Rust) (pose noise 0.02 m) ...
+  HOME_1 -> HOME_2 done
+  HOME_1 -> STORES done
+  HOME_1 -> TOOL_CRIB done
+  HOME_1 -> QC_LAB done
+  HOME_1 -> ASSEMBLY_A done
+  HOME_1 -> ASSEMBLY_B done
+  HOME_2 -> STORES done
+  HOME_2 -> TOOL_CRIB done
+  HOME_2 -> QC_LAB done
+  HOME_2 -> ASSEMBLY_A done
+  HOME_2 -> ASSEMBLY_B done
+  STORES -> TOOL_CRIB done
+  STORES -> QC_LAB done
+  STORES -> ASSEMBLY_A done
+  STORES -> ASSEMBLY_B done
+  TOOL_CRIB -> QC_LAB done
+  TOOL_CRIB -> ASSEMBLY_A done
+  TOOL_CRIB -> ASSEMBLY_B done
+  QC_LAB -> ASSEMBLY_A done
+  QC_LAB -> ASSEMBLY_B done
+  ASSEMBLY_A -> ASSEMBLY_B done
+
+controller        reached coll.  t/o  time s  driven/A*  off A* m  min clear m  zone s
+pid               21/21       0    0    46.4       0.96     0.016        0.186     0.0
+pure_pursuit      21/21       0    0    57.3       0.97     0.023        0.200     0.0
+double_dqn        17/21       2    2    52.5       0.99     0.578        0.001     0.0
+ppo               13/21       3    5    54.0       1.11     0.393       -0.002     0.0
+pso                5/21       5   11    44.2       0.96     0.520       -0.003     0.0
+double_dqn_c      18/21       1    2    60.1       0.97     0.657       -0.000     0.0
+ppo_c             10/21       5    6    38.4       1.07     0.200       -0.005     0.0
+pso_c              6/21       5   10    45.9       0.97     0.463       -0.003     0.0
+double_dqn_rust   18/21       1    2    60.1       0.97     0.657       -0.000     0.0
+ppo_rust          10/21       5    6    38.4       1.07     0.200       -0.005     0.0
+pso_rust           6/21       5   10    45.9       0.97     0.463       -0.003     0.0
+(time, driven/A* and off-A* are means over the reached trips; 'min clear' = closest any trip came, negative = touched a wall; 'zone s' = total time inside zones the trip may not enter)
+
+CSV:     results/navigation_comparison/tracking_benchmark.csv
+picture: results/navigation_comparison/tracking_example.png

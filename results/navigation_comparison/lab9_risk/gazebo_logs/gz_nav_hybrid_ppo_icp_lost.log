@@ -1,0 +1,366 @@
+[INFO] [launch]: All log files can be found below /home/ros/.ros/log/2026-11-29-14-58-30-628614-ros-VirtualBox-14074
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [map_server-1]: process started with pid [14080]
+[INFO] [lifecycle_manager-2]: process started with pid [14081]
+[INFO] [icp_localizer-3]: process started with pid [14082]
+[INFO] [navigator-4]: process started with pid [14083]
+[lifecycle_manager-2] [INFO] [1795957110.835482556] [lifecycle_manager_map]: Creating
+[map_server-1] [INFO] [1795957110.840363985] [map_server]: 
+[map_server-1] 	map_server lifecycle node launched. 
+[map_server-1] 	Waiting on external lifecycle transitions to activate
+[map_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[map_server-1] [INFO] [1795957110.840507361] [map_server]: Creating
+[lifecycle_manager-2] [INFO] [1795957110.843059417] [lifecycle_manager_map]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[lifecycle_manager-2] [INFO] [1795957110.845274404] [lifecycle_manager_map]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-2] [INFO] [1795957110.845436365] [lifecycle_manager_map]: [34m[1mConfiguring map_server[0m[0m
+[map_server-1] [INFO] [1795957110.846640685] [map_server]: Configuring
+[map_server-1] [INFO] [1795957110.846689986] [map_io]: Loading yaml file: /home/ros/RoboticsProjectAI/install/factory_bot/share/factory_bot/maps/factory_map.yaml
+[map_server-1] [INFO] [1795957110.846942551] [map_io]: resolution: 0.05
+[map_server-1] [INFO] [1795957110.846952321] [map_io]: origin[0]: -1.3
+[map_server-1] [INFO] [1795957110.846955728] [map_io]: origin[1]: -1.3
+[map_server-1] [INFO] [1795957110.846957709] [map_io]: origin[2]: 0
+[map_server-1] [INFO] [1795957110.846959670] [map_io]: free_thresh: 0.196
+[map_server-1] [INFO] [1795957110.846961481] [map_io]: occupied_thresh: 0.65
+[map_server-1] [INFO] [1795957110.846964387] [map_io]: mode: trinary
+[map_server-1] [INFO] [1795957110.846967121] [map_io]: negate: 0
+[map_server-1] [INFO] [1795957110.847098051] [map_io]: Loading image_file: /home/ros/RoboticsProjectAI/install/factory_bot/share/factory_bot/maps/factory_map.pgm
+[map_server-1] [INFO] [1795957110.849894309] [map_io]: Read map /home/ros/RoboticsProjectAI/install/factory_bot/share/factory_bot/maps/factory_map.pgm: 332 X 292 map @ 0.05 m/cell
+[lifecycle_manager-2] [INFO] [1795957110.856770862] [lifecycle_manager_map]: [34m[1mActivating map_server[0m[0m
+[map_server-1] [INFO] [1795957110.857069737] [map_server]: Activating
+[map_server-1] [INFO] [1795957110.857230323] [map_server]: Creating bond (map_server) to lifecycle manager.
+[lifecycle_manager-2] [INFO] [1795957110.859758159] [lifecycle_manager_map]: [34m[1mManaged nodes are active[0m[0m
+[navigator-4] [INFO] [1795957111.426490789] [robot1.navigator]: robot1: navigator ready, map /home/ros/RoboticsProjectAI/install/factory_bot/share/factory_bot/maps/factory_map.yaml (send a goal to /robot1/goto)
+[icp_localizer-3] [INFO] [1795957111.435845263] [robot1.icp_localizer]: robot1: map /home/ros/RoboticsProjectAI/install/factory_bot/share/factory_bot/maps/factory_map.yaml loaded, 19464 wall cells
+[icp_localizer-3] [INFO] [1795957111.471824276] [robot1.icp_localizer]: robot1: starting at map (0.0, 0.0, 0.0)
+[icp_localizer-3] [INFO] [1795957113.497720293] [robot1.icp_localizer]: robot1: ICP accepted 7/7 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957118.498809446] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957123.497332009] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957128.497293818] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.025 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957134.572794475] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[navigator-4] [INFO] [1795957135.368660902] [robot1.navigator]: robot1: going to TOOL_CRIB with hybrid_ppo (planner-free): 4.55 m away in a straight line
+[icp_localizer-3] [INFO] [1795957139.574826505] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957144.595151980] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.028 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957149.595430187] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.029 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957154.597330465] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.029 m, 100% of points on walls
+[navigator-4] [INFO] [1795957158.263984520] [robot1.navigator]: robot1: ARRIVED TOOL_CRIB in 24.2 s (goal error 0.104 m) (0 hand-overs, learned 0%)
+[navigator-4] [INFO] [1795957159.108165416] [robot1.navigator]: robot1: going to STORES with hybrid_ppo (planner-free): 5.41 m away in a straight line
+[icp_localizer-3] [INFO] [1795957159.607523777] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.030 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957164.606453413] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957180.533390914] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957185.529720205] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957190.529740425] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795957193.953715336] [robot1.navigator]: robot1: ARRIVED STORES in 23.9 s (goal error 0.115 m) (0 hand-overs, learned 0%)
+[navigator-4] [INFO] [1795957194.561131300] [robot1.navigator]: robot1: going to ASSEMBLY_A with hybrid_ppo (planner-free): 13.19 m away in a straight line
+[icp_localizer-3] [INFO] [1795957195.549361964] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795957199.300271299] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 1)
+[icp_localizer-3] [INFO] [1795957200.548402727] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [WARN] [1795957200.803859239] [robot1.navigator]: robot1: obstacle 1.46 m ahead - holding forward motion
+[navigator-4] [INFO] [1795957202.299483635] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 2)
+[navigator-4] [WARN] [1795957204.900182833] [robot1.navigator]: robot1: obstacle 1.50 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957205.547331966] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795957206.902798189] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 3)
+[icp_localizer-3] [INFO] [1795957210.548380473] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.033 m, 100% of points on walls
+[navigator-4] [INFO] [1795957212.898440576] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 4)
+[icp_localizer-3] [INFO] [1795957215.549133283] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.033 m, 100% of points on walls
+[navigator-4] [INFO] [1795957218.798818516] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 5)
+[icp_localizer-3] [INFO] [1795957220.547898347] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.033 m, 100% of points on walls
+[navigator-4] [INFO] [1795957224.502536150] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 6)
+[icp_localizer-3] [INFO] [1795957225.559252968] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.033 m, 100% of points on walls
+[navigator-4] [INFO] [1795957237.395714502] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 7)
+[icp_localizer-3] [INFO] [1795957237.444149974] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.033 m, 100% of points on walls
+[navigator-4] [WARN] [1795957240.308211634] [robot1.navigator]: robot1: obstacle 1.51 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957242.461442069] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.033 m, 100% of points on walls
+[navigator-4] [INFO] [1795957243.811686741] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 8)
+[navigator-4] [WARN] [1795957244.607212188] [robot1.navigator]: robot1: obstacle 0.33 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957247.457087154] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.033 m, 100% of points on walls
+[navigator-4] [INFO] [1795957251.404638129] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 9)
+[icp_localizer-3] [INFO] [1795957252.501973913] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [WARN] [1795957252.752151399] [robot1.navigator]: robot1: obstacle 1.54 m ahead - holding forward motion
+[navigator-4] [INFO] [1795957254.403369308] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 10)
+[navigator-4] [WARN] [1795957256.953167590] [robot1.navigator]: robot1: obstacle 1.53 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957257.502030004] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795957259.203450033] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 11)
+[navigator-4] [WARN] [1795957259.853159182] [robot1.navigator]: robot1: obstacle 0.33 m ahead - holding forward motion
+[navigator-4] [WARN] [1795957262.157268268] [robot1.navigator]: robot1: obstacle 1.52 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957262.502827019] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795957266.702417688] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 12)
+[icp_localizer-3] [INFO] [1795957267.500705653] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [WARN] [1795957268.051606060] [robot1.navigator]: robot1: obstacle 1.54 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957272.502894836] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957277.501811361] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957282.502535431] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957287.501186009] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.030 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957292.505824763] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957297.502680535] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957302.501844019] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957361.601418604] [robot1.icp_localizer]: robot1: ICP accepted 24/24 scans, average fit 0.033 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957366.603167019] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.033 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957371.616529743] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957376.616514563] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.034 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957381.633223979] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957386.646063264] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.038 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957391.666115966] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.038 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957396.677389398] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957401.678269286] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.036 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957406.691880725] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.035 m, 100% of points on walls
+[navigator-4] [INFO] [1795957408.688435152] [robot1.navigator]: robot1: ARRIVED ASSEMBLY_A in 152.9 s (goal error 0.101 m) (12 hand-overs, learned 24%)
+[navigator-4] [INFO] [1795957409.193953243] [robot1.navigator]: robot1: going to ASSEMBLY_B with hybrid_ppo (planner-free): 6.27 m away in a straight line
+[icp_localizer-3] [INFO] [1795957411.692547786] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.035 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957416.691484612] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.036 m, 100% of points on walls
+[navigator-4] [INFO] [1795957419.744313568] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 1)
+[icp_localizer-3] [INFO] [1795957421.695256172] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.036 m, 100% of points on walls
+[navigator-4] [INFO] [1795957424.143388103] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 2)
+[navigator-4] [WARN] [1795957424.743735450] [robot1.navigator]: robot1: obstacle 0.34 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957426.694238872] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.036 m, 100% of points on walls
+[navigator-4] [WARN] [1795957426.943658583] [robot1.navigator]: robot1: obstacle 2.52 m ahead - holding forward motion
+[navigator-4] [INFO] [1795957429.844651167] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 3)
+[navigator-4] [WARN] [1795957430.443400332] [robot1.navigator]: robot1: obstacle 0.34 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957431.691591364] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[navigator-4] [WARN] [1795957432.647512748] [robot1.navigator]: robot1: obstacle 3.04 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957436.705582844] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[navigator-4] [INFO] [1795957437.056096569] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 4)
+[navigator-4] [WARN] [1795957438.457476375] [robot1.navigator]: robot1: obstacle 3.20 m ahead - holding forward motion
+[navigator-4] [INFO] [1795957440.258269273] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 5)
+[navigator-4] [WARN] [1795957440.557577072] [robot1.navigator]: robot1: obstacle 0.34 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957441.706952544] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[navigator-4] [WARN] [1795957442.762262989] [robot1.navigator]: robot1: obstacle 1.19 m ahead - holding forward motion
+[navigator-4] [INFO] [1795957445.256571662] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 6)
+[navigator-4] [WARN] [1795957445.856252851] [robot1.navigator]: robot1: obstacle 0.34 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957446.704635241] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957451.705878464] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.038 m, 100% of points on walls
+[navigator-4] [INFO] [1795957452.856709516] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 7)
+[navigator-4] [WARN] [1795957454.256426307] [robot1.navigator]: robot1: obstacle 1.20 m ahead - holding forward motion
+[navigator-4] [INFO] [1795957455.966005790] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 8)
+[icp_localizer-3] [INFO] [1795957456.705610083] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[navigator-4] [INFO] [1795957461.259637880] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 9)
+[icp_localizer-3] [INFO] [1795957461.704349093] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[navigator-4] [WARN] [1795957461.855979068] [robot1.navigator]: robot1: obstacle 0.33 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957466.704749725] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[navigator-4] [INFO] [1795957468.356503103] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 10)
+[navigator-4] [INFO] [1795957471.557837898] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 11)
+[icp_localizer-3] [INFO] [1795957471.705760879] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[navigator-4] [WARN] [1795957471.957380008] [robot1.navigator]: robot1: obstacle 0.32 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957476.706526850] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.038 m, 100% of points on walls
+[navigator-4] [INFO] [1795957478.805895801] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 12)
+[navigator-4] [WARN] [1795957480.406602509] [robot1.navigator]: robot1: obstacle 1.16 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957481.706119821] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[navigator-4] [WARN] [1795957482.456922798] [robot1.navigator]: robot1: obstacle 0.35 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795957541.483633306] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957546.500727525] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957551.543447533] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957556.567722000] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.038 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957561.601587712] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.038 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957566.671695398] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.038 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957600.451632589] [robot1.icp_localizer]: robot1: ICP accepted 24/24 scans, average fit 0.037 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957605.453347333] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.035 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957610.456170283] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.035 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957615.451549893] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.033 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957620.450991782] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.034 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957625.453774221] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.034 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957630.451646138] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.034 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957635.467055506] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.034 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957640.467417301] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.035 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957645.465753931] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.035 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957650.467557097] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.035 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957655.469392550] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.034 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957660.466242009] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.034 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957665.465269881] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.034 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957670.466324209] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.033 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957675.465933314] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957680.465701203] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957685.466499639] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957721.531997657] [robot1.icp_localizer]: robot1: ICP accepted 24/24 scans, average fit 0.029 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957726.547271593] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.028 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957731.548771300] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.027 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957736.559139670] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957741.561788315] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957746.573039756] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[navigator-4] [INFO] [1795957747.427500498] [robot1.navigator]: robot1: ARRIVED ASSEMBLY_B in 223.3 s (goal error 0.117 m) (12 hand-overs, learned 16%)
+[navigator-4] [INFO] [1795957748.124369108] [robot1.navigator]: robot1: going to HOME_1 with hybrid_ppo (planner-free): 14.18 m away in a straight line
+[icp_localizer-3] [INFO] [1795957751.642449837] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957756.677424344] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[navigator-4] [INFO] [1795957760.646359841] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 1)
+[icp_localizer-3] [INFO] [1795957761.693795979] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957766.693920350] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.028 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957771.694317688] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.030 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957776.694347336] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[navigator-4] [INFO] [1795957781.645464211] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 2)
+[icp_localizer-3] [INFO] [1795957781.695141518] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[navigator-4] [INFO] [1795957785.945071379] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 3)
+[icp_localizer-3] [INFO] [1795957786.695565870] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957791.699646384] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795957798.767447366] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 4)
+[navigator-4] [INFO] [1795957801.766480056] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 5)
+[icp_localizer-3] [INFO] [1795957802.512808215] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795957842.967297857] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 6)
+[icp_localizer-3] [INFO] [1795957843.565094500] [robot1.icp_localizer]: robot1: ICP accepted 24/24 scans, average fit 0.032 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957848.578544740] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795957849.566425200] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 7)
+[navigator-4] [INFO] [1795957852.765621395] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 8)
+[icp_localizer-3] [INFO] [1795957853.567369828] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795957856.071428564] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 9)
+[icp_localizer-3] [INFO] [1795957902.705751404] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795957903.207570656] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 10)
+[navigator-4] [INFO] [1795957906.205240794] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 11)
+[icp_localizer-3] [INFO] [1795957907.708200695] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795957909.205676846] [robot1.navigator]: robot1: stalled in a tight spot - ppo takes over for 3 s (hand-over 12)
+[icp_localizer-3] [INFO] [1795957912.704708779] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957917.716140626] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957922.716435572] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957927.716730694] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957932.716859337] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957937.716487234] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.029 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957942.717419948] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957947.716701814] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.025 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957952.716155742] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.028 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957957.716428734] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.029 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957962.717101826] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.029 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957967.716357272] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.029 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957972.715375409] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.029 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795957977.715662214] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.029 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795958023.609447190] [robot1.icp_localizer]: robot1: ICP accepted 16/20 scans, average fit 0.029 m, 100% of points on walls
+[icp_localizer-3] [WARN] [1795958026.920797115] [robot1.icp_localizer]: robot1: LOST (ICP failed 10 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958027.584083851] [robot1.icp_localizer]: robot1: not found (60% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958068.371833173] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [INFO] [1795958069.259702747] [robot1.icp_localizer]: robot1: ICP accepted 5/22 scans, average fit 0.073 m, 55% of points on walls
+[icp_localizer-3] [WARN] [1795958070.566466576] [robot1.icp_localizer]: robot1: LOST (ICP failed 22 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958071.261177063] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958071.411272834] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958073.711551301] [robot1.icp_localizer]: robot1: LOST (ICP failed 34 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958074.411400461] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958074.413071895] [robot1.icp_localizer]: robot1: ICP accepted 0/19 scans, average fit nan m, 0% of points on walls
+[navigator-4] [WARN] [1795958074.449353478] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958076.736663671] [robot1.icp_localizer]: robot1: LOST (ICP failed 46 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958077.336738604] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958077.478506369] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [INFO] [1795958079.419490790] [robot1.icp_localizer]: robot1: ICP accepted 0/22 scans, average fit nan m, 0% of points on walls
+[icp_localizer-3] [WARN] [1795958080.149640023] [robot1.icp_localizer]: robot1: LOST (ICP failed 59 times in a row) - searching around the odometry guess
+[navigator-4] [WARN] [1795958080.488234625] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958081.674678126] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[icp_localizer-3] [WARN] [1795958083.342894343] [robot1.icp_localizer]: robot1: LOST (ICP failed 68 times in a row) - searching around the odometry guess
+[navigator-4] [WARN] [1795958083.531825271] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958084.029309543] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958084.834406532] [robot1.icp_localizer]: robot1: ICP accepted 0/16 scans, average fit nan m, 0% of points on walls
+[icp_localizer-3] [WARN] [1795958086.461158834] [robot1.icp_localizer]: robot1: LOST (ICP failed 81 times in a row) - searching around the odometry guess
+[navigator-4] [WARN] [1795958086.546163655] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958087.169755343] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[icp_localizer-3] [WARN] [1795958089.458988645] [robot1.icp_localizer]: robot1: LOST (ICP failed 93 times in a row) - searching around the odometry guess
+[navigator-4] [WARN] [1795958089.596779044] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958090.112666315] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958090.114588505] [robot1.icp_localizer]: robot1: ICP accepted 0/21 scans, average fit nan m, 0% of points on walls
+[icp_localizer-3] [WARN] [1795958092.587090121] [robot1.icp_localizer]: robot1: LOST (ICP failed 106 times in a row) - searching around the odometry guess
+[navigator-4] [WARN] [1795958092.614863093] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958093.196983190] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958094.863769521] [robot1.icp_localizer]: robot1: ICP accepted 0/21 scans, average fit nan m, 0% of points on walls
+[navigator-4] [WARN] [1795958095.615445468] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958095.675869771] [robot1.icp_localizer]: robot1: LOST (ICP failed 119 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958096.267648775] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958098.663812712] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958098.690563397] [robot1.icp_localizer]: robot1: LOST (ICP failed 131 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958099.307598638] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958099.864010591] [robot1.icp_localizer]: robot1: ICP accepted 0/20 scans, average fit nan m, 0% of points on walls
+[navigator-4] [WARN] [1795958101.664429414] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958101.776324812] [robot1.icp_localizer]: robot1: LOST (ICP failed 144 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958102.434558326] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958104.664477035] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [INFO] [1795958104.863690118] [robot1.icp_localizer]: robot1: ICP accepted 0/22 scans, average fit nan m, 0% of points on walls
+[icp_localizer-3] [WARN] [1795958104.875275747] [robot1.icp_localizer]: robot1: LOST (ICP failed 157 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958105.500341955] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958107.665215038] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958107.977820591] [robot1.icp_localizer]: robot1: LOST (ICP failed 170 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958108.406033461] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958110.288973333] [robot1.icp_localizer]: robot1: ICP accepted 0/23 scans, average fit nan m, 0% of points on walls
+[navigator-4] [WARN] [1795958110.690463493] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958111.400757959] [robot1.icp_localizer]: robot1: LOST (ICP failed 185 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958111.979397821] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958113.716921608] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958114.432975176] [robot1.icp_localizer]: robot1: LOST (ICP failed 198 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958114.993628571] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958115.319265177] [robot1.icp_localizer]: robot1: ICP accepted 0/21 scans, average fit nan m, 0% of points on walls
+[navigator-4] [WARN] [1795958116.721363885] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958117.426286593] [robot1.icp_localizer]: robot1: LOST (ICP failed 211 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958117.855622497] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958119.754631273] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [INFO] [1795958120.755596747] [robot1.icp_localizer]: robot1: ICP accepted 0/25 scans, average fit nan m, 0% of points on walls
+[icp_localizer-3] [WARN] [1795958120.868254354] [robot1.icp_localizer]: robot1: LOST (ICP failed 226 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958121.489630723] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958122.755172781] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958123.964134476] [robot1.icp_localizer]: robot1: LOST (ICP failed 239 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958124.547576083] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958125.754682761] [robot1.icp_localizer]: robot1: ICP accepted 0/20 scans, average fit nan m, 0% of points on walls
+[navigator-4] [WARN] [1795958125.755839517] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958126.969299085] [robot1.icp_localizer]: robot1: LOST (ICP failed 252 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958127.571541619] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958128.764960688] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958130.078367192] [robot1.icp_localizer]: robot1: LOST (ICP failed 265 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958130.684985808] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958130.767597105] [robot1.icp_localizer]: robot1: ICP accepted 0/20 scans, average fit nan m, 0% of points on walls
+[navigator-4] [WARN] [1795958131.819396469] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958133.182649361] [robot1.icp_localizer]: robot1: LOST (ICP failed 278 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958133.755866369] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958134.844943019] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [INFO] [1795958135.793644130] [robot1.icp_localizer]: robot1: ICP accepted 0/23 scans, average fit nan m, 0% of points on walls
+[icp_localizer-3] [WARN] [1795958136.210835468] [robot1.icp_localizer]: robot1: LOST (ICP failed 291 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958136.814828808] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958137.896052903] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958139.310001577] [robot1.icp_localizer]: robot1: LOST (ICP failed 304 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958139.922991110] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958140.794797714] [robot1.icp_localizer]: robot1: ICP accepted 0/20 scans, average fit nan m, 0% of points on walls
+[navigator-4] [WARN] [1795958140.896391396] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958142.427911205] [robot1.icp_localizer]: robot1: LOST (ICP failed 317 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958143.045903520] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958143.906996052] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958145.517417002] [robot1.icp_localizer]: robot1: LOST (ICP failed 330 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958146.114503271] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958146.116388909] [robot1.icp_localizer]: robot1: ICP accepted 0/22 scans, average fit nan m, 0% of points on walls
+[navigator-4] [WARN] [1795958146.907186363] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958148.515569094] [robot1.icp_localizer]: robot1: LOST (ICP failed 342 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958149.111733726] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958149.957370458] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [INFO] [1795958150.804941302] [robot1.icp_localizer]: robot1: ICP accepted 0/20 scans, average fit nan m, 0% of points on walls
+[icp_localizer-3] [WARN] [1795958151.521089177] [robot1.icp_localizer]: robot1: LOST (ICP failed 354 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958152.128934051] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958153.009493829] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958154.618222760] [robot1.icp_localizer]: robot1: LOST (ICP failed 367 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958155.188328952] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958155.804603954] [robot1.icp_localizer]: robot1: ICP accepted 0/20 scans, average fit nan m, 0% of points on walls
+[navigator-4] [WARN] [1795958156.055773980] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958157.616184251] [robot1.icp_localizer]: robot1: LOST (ICP failed 380 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958158.225421042] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958159.105758887] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958160.717293826] [robot1.icp_localizer]: robot1: LOST (ICP failed 393 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958161.332477192] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958161.334498858] [robot1.icp_localizer]: robot1: ICP accepted 0/23 scans, average fit nan m, 0% of points on walls
+[navigator-4] [WARN] [1795958162.106290338] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958163.813443265] [robot1.icp_localizer]: robot1: LOST (ICP failed 406 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958164.360384299] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958165.106895921] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [INFO] [1795958165.805215131] [robot1.icp_localizer]: robot1: ICP accepted 0/20 scans, average fit nan m, 0% of points on walls
+[icp_localizer-3] [WARN] [1795958166.815791756] [robot1.icp_localizer]: robot1: LOST (ICP failed 419 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958167.434633929] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958168.155730600] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958169.915481806] [robot1.icp_localizer]: robot1: LOST (ICP failed 432 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958170.517980810] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958170.804968684] [robot1.icp_localizer]: robot1: ICP accepted 0/20 scans, average fit nan m, 0% of points on walls
+[navigator-4] [WARN] [1795958171.159416217] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958173.014638218] [robot1.icp_localizer]: robot1: LOST (ICP failed 445 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958173.449528264] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958174.185488444] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [INFO] [1795958176.234286671] [robot1.icp_localizer]: robot1: ICP accepted 0/25 scans, average fit nan m, 0% of points on walls
+[icp_localizer-3] [WARN] [1795958176.445620920] [robot1.icp_localizer]: robot1: LOST (ICP failed 460 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958177.019422179] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958177.233903373] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958179.445930729] [robot1.icp_localizer]: robot1: LOST (ICP failed 473 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958180.064381660] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958180.234991802] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [INFO] [1795958181.234202005] [robot1.icp_localizer]: robot1: ICP accepted 0/21 scans, average fit nan m, 0% of points on walls
+[icp_localizer-3] [WARN] [1795958182.558101354] [robot1.icp_localizer]: robot1: LOST (ICP failed 486 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958183.150955309] [robot1.icp_localizer]: robot1: not found (66% best fit) - retry in 3 s
+[navigator-4] [WARN] [1795958183.245291730] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958185.581238865] [robot1.icp_localizer]: robot1: LOST (ICP failed 498 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958186.182225907] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s
+[icp_localizer-3] [INFO] [1795958186.265076374] [robot1.icp_localizer]: robot1: ICP accepted 0/19 scans, average fit nan m, 0% of points on walls
+[navigator-4] [WARN] [1795958186.265134070] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[navigator-4] [WARN] [1795958203.095421818] [robot1.navigator]: robot1: localization lost - stopped until it recovers
+[icp_localizer-3] [WARN] [1795958204.405122793] [robot1.icp_localizer]: robot1: LOST (ICP failed 511 times in a row) - searching around the odometry guess
+[icp_localizer-3] [WARN] [1795958205.144801753] [robot1.icp_localizer]: robot1: not found (65% best fit) - retry in 3 s

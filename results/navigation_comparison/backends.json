@@ -1,0 +1,297 @@
+{
+  "environment": {
+    "c": {
+      "steps": 3000,
+      "worst_difference": 0.0,
+      "flags_identical": true
+    },
+    "rust": {
+      "steps": 3000,
+      "worst_difference": 0.0,
+      "flags_identical": true
+    }
+  },
+  "networks": {
+    "double_dqn_c": {
+      "max_difference": 3.814697265625e-06,
+      "max_action_difference": 0.0
+    },
+    "double_dqn_rust": {
+      "max_difference": 3.814697265625e-06,
+      "max_action_difference": 0.0
+    },
+    "ppo_c": {
+      "max_difference": 2.384185791015625e-06,
+      "max_action_difference": 6.556510925292969e-07
+    },
+    "ppo_rust": {
+      "max_difference": 2.384185791015625e-06,
+      "max_action_difference": 6.556510925292969e-07
+    }
+  },
+  "swarm": {
+    "c": 0.0,
+    "rust": 0.0,
+    "rust_search_equals_c": true
+  },
+  "decision_times": {
+    "double_dqn": {
+      "median_us": 18.0505,
+      "p95_us": 32.614
+    },
+    "double_dqn_c": {
+      "median_us": 5.797,
+      "p95_us": 6.462
+    },
+    "double_dqn_rust": {
+      "median_us": 5.1805,
+      "p95_us": 5.679
+    },
+    "ppo": {
+      "median_us": 39.3735,
+      "p95_us": 133.302
+    },
+    "ppo_c": {
+      "median_us": 8.263,
+      "p95_us": 9.474
+    },
+    "ppo_rust": {
+      "median_us": 8.275,
+      "p95_us": 13.211
+    },
+    "pso": {
+      "median_us": 1479.2925,
+      "p95_us": 2340.046
+    },
+    "pso_c": {
+      "median_us": 87.0575,
+      "p95_us": 171.606
+    },
+    "pso_rust": {
+      "median_us": 84.5655,
+      "p95_us": 182.979
+    }
+  },
+  "scores": {
+    "double_dqn": {
+      "python": {
+        "validation": {
+          "episodes": 200,
+          "reached": 125,
+          "collisions": 19,
+          "zone": 1,
+          "timeouts": 55,
+          "reached_blocked": 45,
+          "reached_open": 80,
+          "mean_time_s": 26.692800000000002
+        },
+        "test": {
+          "episodes": 200,
+          "reached": 116,
+          "collisions": 11,
+          "zone": 0,
+          "timeouts": 73,
+          "reached_blocked": 35,
+          "reached_open": 81,
+          "mean_time_s": 25.79224137931034
+        }
+      },
+      "c": {
+        "validation": {
+          "episodes": 200,
+          "reached": 137,
+          "collisions": 20,
+          "zone": 1,
+          "timeouts": 42,
+          "reached_blocked": 52,
+          "reached_open": 85,
+          "mean_time_s": 26.878102189781025
+        },
+        "test": {
+          "episodes": 200,
+          "reached": 126,
+          "collisions": 18,
+          "zone": 0,
+          "timeouts": 56,
+          "reached_blocked": 41,
+          "reached_open": 85,
+          "mean_time_s": 25.622222222222227
+        }
+      },
+      "rust": {
+        "validation": {
+          "episodes": 200,
+          "reached": 137,
+          "collisions": 20,
+          "zone": 1,
+          "timeouts": 42,
+          "reached_blocked": 52,
+          "reached_open": 85,
+          "mean_time_s": 26.878102189781025
+        },
+        "test": {
+          "episodes": 200,
+          "reached": 126,
+          "collisions": 18,
+          "zone": 0,
+          "timeouts": 56,
+          "reached_blocked": 41,
+          "reached_open": 85,
+          "mean_time_s": 25.622222222222227
+        }
+      },
+      "rust_weights_equal_c": true
+    },
+    "ppo": {
+      "python": {
+        "validation": {
+          "episodes": 200,
+          "reached": 153,
+          "collisions": 23,
+          "zone": 1,
+          "timeouts": 23,
+          "reached_blocked": 59,
+          "reached_open": 94,
+          "mean_time_s": 26.136601307189544
+        },
+        "test": {
+          "episodes": 200,
+          "reached": 133,
+          "collisions": 33,
+          "zone": 1,
+          "timeouts": 33,
+          "reached_blocked": 39,
+          "reached_open": 94,
+          "mean_time_s": 24.18195488721805
+        }
+      },
+      "c": {
+        "validation": {
+          "episodes": 200,
+          "reached": 127,
+          "collisions": 39,
+          "zone": 2,
+          "timeouts": 32,
+          "reached_blocked": 37,
+          "reached_open": 90,
+          "mean_time_s": 23.566141732283462
+        },
+        "test": {
+          "episodes": 200,
+          "reached": 105,
+          "collisions": 56,
+          "zone": 1,
+          "timeouts": 38,
+          "reached_blocked": 20,
+          "reached_open": 85,
+          "mean_time_s": 21.20095238095238
+        }
+      },
+      "rust": {
+        "validation": {
+          "episodes": 200,
+          "reached": 127,
+          "collisions": 39,
+          "zone": 2,
+          "timeouts": 32,
+          "reached_blocked": 37,
+          "reached_open": 90,
+          "mean_time_s": 23.566141732283462
+        },
+        "test": {
+          "episodes": 200,
+          "reached": 105,
+          "collisions": 56,
+          "zone": 1,
+          "timeouts": 38,
+          "reached_blocked": 20,
+          "reached_open": 85,
+          "mean_time_s": 21.20095238095238
+        }
+      },
+      "rust_weights_equal_c": true
+    },
+    "pso": {
+      "python": {
+        "validation": {
+          "episodes": 200,
+          "reached": 110,
+          "collisions": 13,
+          "zone": 0,
+          "timeouts": 77,
+          "reached_blocked": 21,
+          "reached_open": 89,
+          "mean_time_s": 23.679999999999996
+        },
+        "test": {
+          "episodes": 200,
+          "reached": 105,
+          "collisions": 1,
+          "zone": 0,
+          "timeouts": 94,
+          "reached_blocked": 13,
+          "reached_open": 92,
+          "mean_time_s": 20.296190476190475
+        }
+      },
+      "c": {
+        "validation": {
+          "episodes": 200,
+          "reached": 109,
+          "collisions": 13,
+          "zone": 0,
+          "timeouts": 78,
+          "reached_blocked": 20,
+          "reached_open": 89,
+          "mean_time_s": 23.63302752293578
+        },
+        "test": {
+          "episodes": 200,
+          "reached": 104,
+          "collisions": 1,
+          "zone": 0,
+          "timeouts": 95,
+          "reached_blocked": 12,
+          "reached_open": 92,
+          "mean_time_s": 20.19423076923077
+        }
+      },
+      "rust": {
+        "validation": {
+          "episodes": 200,
+          "reached": 109,
+          "collisions": 13,
+          "zone": 0,
+          "timeouts": 78,
+          "reached_blocked": 20,
+          "reached_open": 89,
+          "mean_time_s": 23.63302752293578
+        },
+        "test": {
+          "episodes": 200,
+          "reached": 104,
+          "collisions": 1,
+          "zone": 0,
+          "timeouts": 95,
+          "reached_blocked": 12,
+          "reached_open": 92,
+          "mean_time_s": 20.19423076923077
+        }
+      }
+    }
+  },
+  "training": {
+    "double_dqn": {
+      "steps": 200000,
+      "python_s": 103.69019765199846,
+      "c_s": 36.23657481600094,
+      "rust_s": 39.04760425299901
+    },
+    "ppo": {
+      "steps": 200000,
+      "python_s": 63.11743141400075,
+      "c_s": 29.305271614000958,
+      "rust_s": 37.68071780600076
+    }
+  }
+}

@@ -23,9 +23,13 @@ class GenerationDialog(QDialog):
             'This is a guided survey, not autonomous exploration of an unknown factory.')
         hint.setWordWrap(True); layout.addWidget(hint)
         row=QHBoxLayout(); self.mode=QComboBox(); self.mode.setAccessibleName('Mapping method')
-        for label,key in [('SLAM / scan matching + loop closure','slam'),('OGM / lidar + wheel odometry','ogm'),
+        for label,key in [('SLAM / lidar scan matching','slam'),('OGM / lidar + wheel odometry','ogm'),
                           ('SLAM + OGM / combined map + comparison','slam_ogm')]:self.mode.addItem(label,key)
         row.addWidget(self.mode,1)
+        self.backend=QComboBox(); self.backend.setAccessibleName('Mapping implementation')
+        for label,key in [('SLAM Toolbox + Python OGM','toolbox'),('Python','python'),('C','c')]:
+            self.backend.addItem(label,key)
+        row.addWidget(self.backend)
         self.start=QPushButton('Start survey'); self.start.setObjectName('primary'); self.start.clicked.connect(lambda:self.submit('generate'))
         self.finish=QPushButton('Finish & save now'); self.finish.clicked.connect(lambda:self.submit('finish_mapping'))
         self.cancel=QPushButton('Cancel / return home'); self.cancel.clicked.connect(lambda:self.submit('cancel_mapping'))
@@ -47,7 +51,8 @@ class GenerationDialog(QDialog):
 
     def submit(self,action):
         request={'id':uuid.uuid4().hex,'action':action}
-        if action=='generate':request.update(mode=self.mode.currentData(),rviz=self.auto_rviz.isChecked())
+        if action=='generate':request.update(mode=self.mode.currentData(),backend=self.backend.currentData(),
+                                             rviz=self.auto_rviz.isChecked())
         try:self.panel.send('map_activate',request); self.pending=(request['id'],time.monotonic()); self.error=''
         except ValueError as error:self.error=str(error)
         self.refresh()
@@ -63,7 +68,7 @@ class GenerationDialog(QDialog):
         enabled=bool(self.panel.live and not snap['preview'] and fresh and not self.pending)
         settings_busy=snap['values'].get(SETTINGS_TOPIC,{}).get('applying')
         self.start.setEnabled(enabled and status.get('can_generate',False) and not settings_busy)
-        self.mode.setEnabled(not busy)
+        self.mode.setEnabled(not busy);self.backend.setEnabled(not busy)
         self.auto_rviz.setEnabled(not busy);self.rviz.setEnabled(enabled)
         self.finish.setEnabled(enabled and session.get('phase')=='SURVEYING')
         self.cancel.setEnabled(enabled and busy and session.get('phase') not in ('RESUMING','RELEASING','ERROR_RESUME'))
@@ -89,7 +94,9 @@ class GenerationDialog(QDialog):
             if error:text+='\n'+error
         if self.pending:text+='\nRequest sent; awaiting acknowledgement'
         self.note.setText(text); self.note.setStyleSheet('color: '+('#efa39b' if error else '#c4b19d'))
-        self.stats.setText(f"Scans {engine.get('scans',0)} / SLAM maps {engine.get('slam_maps',0)} / SLAM poses {engine.get('slam_poses',0)} / "
+        backend={'toolbox':'SLAM Toolbox + Python OGM','python':'Python','c':'C'}.get(session.get('backend'))
+        prefix=f'{backend} / ' if backend else ''
+        self.stats.setText(prefix+f"Scans {engine.get('scans',0)} / SLAM updates {engine.get('slam_maps',0)} / SLAM poses {engine.get('slam_poses',0)} / "
             f"Combined pairs {engine.get('hybrid_pairs',0)} / Skipped scans {engine.get('skipped',0)}\n"
             f"Preview: {engine.get('preview_kind') or 'waiting for measurements'}. Cream occupied / burgundy free / mauve unknown. "
             'Simulator-reference output is labelled separately.')

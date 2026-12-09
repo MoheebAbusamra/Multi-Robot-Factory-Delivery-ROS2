@@ -1,0 +1,51 @@
+robot,name,algorithm,controller,result,plan_ms,expanded,path_m,travel_s,driven_m,goal_error_m,heading_error_deg,cross_track_mean_m,cross_track_max_m,min_front_m,blocked_count,replans,replan_ms,reason
+robot1,TOOL_CRIB,none,double_dqn,ARRIVED,0.0,0,4.55,25.0,4.53,0.093,5.6,0.168,0.374,0.55,0,0,0.0,
+robot1,STORES,none,double_dqn,ARRIVED,0.0,0,5.39,25.1,5.34,0.108,5.8,0.044,0.096,0.56,0,0,0.0,
+robot1,ASSEMBLY_A,none,double_dqn,FAILED,0.0,0,13.16,240.1,15.61,9.692,160.1,1.365,1.456,0.84,0,0,0.0,planner-free policy did not reach the goal in time
+robot1,ASSEMBLY_B,none,double_dqn,ARRIVED,0.0,0,12.09,73.7,12.66,0.118,5.5,0.452,1.319,0.72,0,0,0.0,
+robot1,HOME_1,none,double_dqn,FAILED,0.0,0,14.19,240.1,23.63,0.356,176.1,0.375,1.868,0.72,0,0,0.0,planner-free policy did not reach the goal in time
+robot1,TOOL_CRIB,none,ppo,ARRIVED,0.0,0,4.64,27.6,5.32,0.112,5.4,0.111,0.26,0.5,0,0,0.0,
+robot1,STORES,none,ppo,ARRIVED,0.0,0,5.4,28.5,6.14,0.103,5.7,0.087,0.251,0.63,0,0,0.0,
+robot1,ASSEMBLY_A,none,ppo,TIMEOUT,0.0,0,13.22,,,,,,,,72,0,0.0,
+robot1,ASSEMBLY_B,none,ppo,FAILED,0.0,0,5.53,240.1,27.17,5.331,56.2,1.935,2.963,0.23,28,0,0.0,planner-free policy did not reach the goal in time
+robot1,HOME_1,none,ppo,FAILED,0.0,0,15.31,240.1,31.25,0.212,10.5,0.383,1.09,0.12,36,0,0.0,planner-free policy did not reach the goal in time
+robot1,TOOL_CRIB,none,pso,ARRIVED,0.0,0,4.35,22.0,4.42,0.101,5.5,0.138,0.317,0.59,0,0,0.0,
+robot1,STORES,none,pso,ARRIVED,0.0,0,5.4,23.6,5.39,0.108,0.3,0.097,0.189,0.55,0,0,0.0,
+robot1,ASSEMBLY_A,none,pso,FAILED,0.0,0,13.23,240.1,2.51,12.478,156.2,0.92,0.967,2.41,0,0,0.0,planner-free policy did not reach the goal in time
+robot1,ASSEMBLY_B,none,pso,TIMEOUT,0.0,0,14.18,,,,,,,,0,0,0.0,
+robot1,HOME_1,none,pso,ARRIVED,0.0,0,10.75,67.9,11.0,0.118,5.8,0.262,0.7,0.1,2,0,0.0,
+robot1,TOOL_CRIB,none,double_dqn_c,TIMEOUT,0.0,0,10.75,67.9,11.0,0.118,5.8,0.262,0.7,0.1,2,0,0.0,
+robot1,STORES,none,double_dqn_c,ARRIVED,0.0,0,9.71,42.0,9.67,0.111,5.7,0.299,0.65,1.32,0,0,0.0,
+robot1,ASSEMBLY_A,none,double_dqn_c,FAILED,0.0,0,13.25,240.1,6.16,9.008,9.2,0.616,1.767,0.37,0,0,0.0,planner-free policy did not reach the goal in time
+robot1,ASSEMBLY_B,none,double_dqn_c,ARRIVED,0.0,0,11.07,62.5,12.23,0.114,5.8,0.859,1.933,0.41,0,0,0.0,
+robot1,HOME_1,none,double_dqn_c,ARRIVED,0.0,0,14.25,87.0,15.83,0.119,5.6,0.648,1.968,0.46,0,0,0.0,
+robot1,TOOL_CRIB,none,ppo_c,ARRIVED,0.0,0,4.48,24.9,4.81,0.075,5.3,0.104,0.225,0.51,0,0,0.0,
+robot1,STORES,none,ppo_c,ARRIVED,0.0,0,5.33,28.8,5.89,0.087,6.0,0.184,0.368,0.48,0,0,0.0,
+robot1,ASSEMBLY_A,none,ppo_c,FAILED,0.0,0,13.31,89.1,7.56,10.045,120.6,1.91,2.433,0.13,3,0,0.0,blocked too long
+robot1,ASSEMBLY_B,none,ppo_c,FAILED,0.0,0,12.93,240.1,9.2,11.935,88.8,0.765,0.941,0.09,192,0,0.0,planner-free policy did not reach the goal in time
+robot1,HOME_1,none,ppo_c,ARRIVED,0.0,0,13.45,229.8,30.62,0.112,5.9,0.929,2.85,0.25,27,0,0.0,
+robot1,TOOL_CRIB,none,pso_c,ARRIVED,0.0,0,4.55,22.9,4.58,0.103,5.4,0.131,0.298,0.59,0,0,0.0,
+robot1,STORES,none,pso_c,ARRIVED,0.0,0,5.41,23.6,5.39,0.113,0.4,0.1,0.192,0.55,0,0,0.0,
+robot1,ASSEMBLY_A,none,pso_c,FAILED,0.0,0,13.22,240.1,2.69,12.111,51.4,0.961,1.193,0.15,6,0,0.0,planner-free policy did not reach the goal in time
+robot1,ASSEMBLY_B,none,pso_c,TIMEOUT,0.0,0,13.45,,,,,,,,0,0,0.0,
+robot1,HOME_1,none,pso_c,TIMEOUT,0.0,0,9.14,,,,,,,,0,0,0.0,
+robot1,TOOL_CRIB,none,double_dqn_rust,ARRIVED,0.0,0,4.55,26.2,4.67,0.108,5.8,0.095,0.326,0.62,0,0,0.0,
+robot1,STORES,none,double_dqn_rust,ARRIVED,0.0,0,5.4,26.3,5.4,0.101,5.8,0.169,0.331,0.62,0,0,0.0,
+robot1,ASSEMBLY_A,none,double_dqn_rust,FAILED,0.0,0,13.27,240.1,6.06,9.017,9.0,0.581,1.758,0.36,0,0,0.0,planner-free policy did not reach the goal in time
+robot1,ASSEMBLY_B,none,double_dqn_rust,TIMEOUT,0.0,0,11.07,,,,,,,,0,0,0.0,
+robot1,HOME_1,none,double_dqn_rust,TIMEOUT,0.0,0,11.07,290.7,12.57,0.339,37.2,0.234,1.936,0.37,0,0,0.0,planner-free policy did not reach the goal in time
+robot1,TOOL_CRIB,none,ppo_rust,ARRIVED,0.0,0,4.55,25.4,4.9,0.079,5.6,0.105,0.234,0.51,0,0,0.0,
+robot1,STORES,none,ppo_rust,ARRIVED,0.0,0,5.33,30.2,5.94,0.082,6.2,0.171,0.351,0.47,0,0,0.0,
+robot1,ASSEMBLY_A,none,ppo_rust,FAILED,0.0,0,13.31,91.6,8.52,10.088,116.3,1.881,2.432,0.13,9,0,0.0,blocked too long
+robot1,ASSEMBLY_B,none,ppo_rust,TIMEOUT,0.0,0,12.96,,,,,,,,129,0,0.0,
+robot1,HOME_1,none,ppo_rust,TIMEOUT,0.0,0,14.62,,,,,,,,0,0,0.0,
+robot1,TOOL_CRIB,none,pso_rust,ARRIVED,0.0,0,4.55,22.7,4.58,0.099,5.3,0.126,0.29,0.59,0,0,0.0,
+robot1,STORES,none,pso_rust,ARRIVED,0.0,0,5.4,23.7,5.39,0.101,0.4,0.09,0.178,0.54,0,0,0.0,
+robot1,ASSEMBLY_A,none,pso_rust,FAILED,0.0,0,13.22,240.1,2.43,12.492,154.9,0.903,0.955,2.4,0,0,0.0,planner-free policy did not reach the goal in time
+robot1,ASSEMBLY_B,none,pso_rust,FAILED,0.0,0,14.18,240.1,18.44,13.102,146.0,1.447,2.316,0.39,0,0,0.0,planner-free policy did not reach the goal in time
+robot1,HOME_1,none,pso_rust,ARRIVED,0.0,0,12.38,159.3,14.0,0.118,5.7,1.101,1.653,0.51,0,0,0.0,
+robot1,TOOL_CRIB,astar,pure_pursuit,ARRIVED,1.0,278,4.75,28.8,4.51,0.126,5.7,0.052,0.189,0.53,0,0,0.0,
+robot1,STORES,astar,pure_pursuit,ARRIVED,0.8,174,5.53,29.1,5.42,0.097,0.3,0.017,0.073,0.54,0,0,0.0,
+robot1,ASSEMBLY_A,astar,pure_pursuit,ARRIVED,35.9,6736,16.09,81.3,15.47,0.069,5.9,0.024,0.114,0.68,0,0,0.0,
+robot1,ASSEMBLY_B,astar,pure_pursuit,ARRIVED,20.1,4598,6.81,40.9,6.49,0.133,2.0,0.038,0.164,0.71,0,0,0.0,
+robot1,HOME_1,astar,pure_pursuit,ARRIVED,42.5,12809,17.12,95.0,16.75,0.158,5.9,0.023,0.13,0.51,0,0,0.0,

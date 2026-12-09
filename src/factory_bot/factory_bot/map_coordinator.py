@@ -214,7 +214,7 @@ class MapCoordinator(Node):
             if self.mapping.busy: raise ValueError('Finish or cancel the mapping survey first')
             if action == 'generate':
                 self.mapping_io.auto_visualize = request.get('rviz',True) is True
-                self.mapping.request(request.get('mode'), time.monotonic())
+                self.mapping.request(request.get('mode'), time.monotonic(), request.get('backend','toolbox'))
                 self.request_error = ''; return
             self.check_idle()
             path = self.generated if request.get('action') == 'restore' else request.get('path')

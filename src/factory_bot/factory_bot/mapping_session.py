@@ -1,10 +1,12 @@
 """Bounded survey/generation lifecycle, separate from map activation. Injected I/O."""
 import json
 
+from factory_bot.mapping_data import MAPPING_BACKENDS
+
 
 class MappingSession:
     def __init__(self, io):
-        self.io=io;self.phase='IDLE';self.error='';self.mode='';self.identifier='';self.directory=''
+        self.io=io;self.phase='IDLE';self.error='';self.mode='';self.backend='toolbox';self.identifier='';self.directory=''
         self.index=0;self.total=0;self.deadline=0.;self.future=None;self.snapshot={};self.world={}
         self.cancelled=False;self.finish_requested=False;self.save_requested=True;self.maps=[];self.started=0.;self.comparison=[]
         self.last_engine={};self.survey_fraction=0.
@@ -14,10 +16,11 @@ class MappingSession:
 
     def stage(self,phase,now,timeout=15.):self.phase=phase;self.deadline=now+timeout
 
-    def request(self,mode,now):
+    def request(self,mode,now,backend='toolbox'):
         if self.busy:raise ValueError('A mapping session is already running')
+        if backend not in MAPPING_BACKENDS:raise ValueError('Unknown mapping implementation')
         self.io.check_start()
-        self.mode=mode;self.identifier,self.directory=self.io.new_session(mode)
+        self.mode=mode;self.backend=backend;self.identifier,self.directory=self.io.new_session(mode)
         self.world=self.io.world_snapshot();self.error='';self.maps=[];self.comparison=[];self.index=0
         self.total=len(self.io.waypoints);self.started=now;self.cancelled=False
         self.finish_requested=False;self.save_requested=True;self.snapshot={}
@@ -63,7 +66,7 @@ class MappingSession:
             elif self.phase=='PARKING':
                 if not self.io.parked():return
                 if self.cancelled:self.begin_finish(now);return
-                self.io.start_engine(self.mode,self.identifier,self.directory)
+                self.io.start_engine(self.mode,self.identifier,self.directory,self.backend)
                 self.stage('STARTING_MAPPERS',now,60.)
             elif self.phase=='STARTING_MAPPERS':
                 if not self.io.engine_alive():raise RuntimeError('Mapping process exited during startup')
@@ -134,7 +137,7 @@ class MappingSession:
                 self.io.hold(True);self.io.stop_engine();self.phase='ERROR_HELD'
 
     def status(self):
-        return {'id':self.identifier,'phase':self.phase,'busy':self.busy,'mode':self.mode,
+        return {'id':self.identifier,'phase':self.phase,'busy':self.busy,'mode':self.mode,'backend':self.backend,
             'directory':self.directory,'waypoint':self.index,'total':self.total,'error':self.error,
             'maps':self.maps,'cancelled':self.cancelled,'started_wall':self.started,
             'comparison':self.comparison,

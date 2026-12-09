@@ -28,12 +28,12 @@ def yaw(q): return math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z))
 class MappingEngine(Node):
     def __init__(self):
         super().__init__('mapping_engine')
-        for name,value in {'mode':'slam','session_id':'','session_dir':'','anchor':[0.,0.,0.],
+        for name,value in {'mode':'slam','backend':'toolbox','session_id':'','session_dir':'','anchor':[0.,0.,0.],
                            'every_n_scans':2}.items():self.declare_parameter(name,value)
         get=lambda key:self.get_parameter(key).value
         self.identifier=get('session_id');self.directory=Path(get('session_dir'))
         if not self.identifier or not str(get('session_dir')):raise ValueError('A mapping session is required')
-        self.data=MappingData(get('mode'),get('anchor'));self.every=max(1,int(get('every_n_scans')))
+        self.data=MappingData(get('mode'),get('anchor'),backend=get('backend'));self.every=max(1,int(get('every_n_scans')))
         self.odom=deque(maxlen=200);self.truth=deque(maxlen=100);self.seen=0
         self.phase='STARTING';self.error='';self.finishing=None;self.report=None;self.last_map_at=-math.inf
         self.last_scan_at=-math.inf;self.next_preview=0.;self.skipped=0
@@ -48,7 +48,7 @@ class MappingEngine(Node):
         self.create_subscription(Odometry,'/robot1/odom',self.on_odom,qos_profile_sensor_data)
         self.create_subscription(Odometry,'/robot1/ground_truth',self.on_truth,qos_profile_sensor_data)
         self.create_subscription(LaserScan,'/robot1/scan',self.on_scan,qos_profile_sensor_data)
-        if self.data.uses_slam:
+        if self.data.uses_toolbox:
             self.create_subscription(OccupancyGrid,'/mapping/map',self.on_map,latched)
             self.create_subscription(PoseWithCovarianceStamped,'/mapping/pose',self.on_pose,10)
         self.create_service(Trigger,'~/finish',self.finish)
@@ -82,9 +82,10 @@ class MappingEngine(Node):
             if abs(candidate[0]-stamp)<=100_000_000:truth=candidate[1]
         scan=(list(msg.ranges),msg.angle_min,msg.angle_increment,msg.range_min,msg.range_max)
         if len(msg.ranges)<20 or not all(math.isfinite(v) for v in scan[1:]):self.skipped+=1;return
-        self.data.add_scan(stamp,scan,best[1],truth);self.last_scan_at=time.monotonic()
-        if not self.data.uses_slam:self.add_pose(compose(self.data.anchor,self.data.local_odom(best[1])),msg.header.stamp)
-        if self.data.uses_slam:
+        if scan[3] < 0 or scan[4] <= scan[3]:self.skipped+=1;return
+        pose=self.data.add_scan(stamp,scan,best[1],truth);self.last_scan_at=time.monotonic()
+        if pose is not None:self.add_pose(pose,msg.header.stamp)
+        if self.data.uses_toolbox:
             output=copy.deepcopy(msg);output.header.frame_id='mapping_laser';self.scan_pub.publish(output)
 
     def on_pose(self,msg):
@@ -122,15 +123,15 @@ class MappingEngine(Node):
     def tick(self):
         now=time.monotonic()
         ready=(self.data.scans>0 and (not self.data.uses_slam or
-               (self.data.slam is not None and self.data.slam_poses>0)))
+               (self.data.slam_maps>0 and self.data.slam_poses>0)))
         reason=('Waiting for /robot1/scan' if not self.seen else 'Waiting for timestamp-matched primary lidar and odometry' if not self.data.scans
-                else 'Waiting for SLAM map on /mapping/map' if self.data.uses_slam and self.data.slam is None
+                else 'Waiting for enough lidar returns to initialize SLAM' if self.data.uses_slam and not self.data.slam_maps
                 else 'Waiting for SLAM pose on /mapping/pose' if self.data.uses_slam and not self.data.slam_poses else 'Measured map ready')
         if self.finishing is None:self.phase='READY' if ready else 'STARTING'
         elif self.report is None:
             # Stop accepting scans, then allow the asynchronous matcher/map publisher to drain.
-            drained=not self.data.uses_slam or self.last_map_at>=self.finishing
-            if now-self.finishing>=5. and drained:
+            drained=not self.data.uses_toolbox or (self.last_map_at>=self.finishing and now-self.finishing>=5.)
+            if drained:
                 try:
                     self.report=self.data.save(self.directory,self.identifier)
                     self.phase='SAVED' if self.report['success'] else 'FAILED';self.error=self.report['error']
@@ -149,6 +150,7 @@ class MappingEngine(Node):
             path=RosPath();path.header.frame_id='map';path.header.stamp=self.get_clock().now().to_msg()
             path.poses=list(self.trajectory);self.path_pub.publish(path)
         self.status_pub.publish(String(data=json.dumps({'id':self.identifier,'phase':self.phase,'ready':ready,
+            'backend':self.data.backend,
             'scans':self.data.scans,'slam_poses':self.data.slam_poses,'hybrid_pairs':self.data.pose_pairs,
             'slam_maps':self.data.slam_maps,'input_scans':self.seen,'ready_reason':reason,
             'pose':self.latest_pose,'preview_kind':self.preview_kind,

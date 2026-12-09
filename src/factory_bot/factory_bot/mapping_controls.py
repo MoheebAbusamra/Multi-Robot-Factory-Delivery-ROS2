@@ -72,11 +72,11 @@ class MappingControls:
         return bool(state and not state.get('enabled') and state.get('settled') and
                     state.get('places',{}).get('pallet_1')=='parked' and peers)
 
-    def start_engine(self,mode,identifier,directory):
+    def start_engine(self,mode,identifier,directory,backend='toolbox'):
         anchor=self.owner.value('/robot1/nav_status')['pose']
         self.owner.clear_mapping_view()
         self.group.start(['ros2','launch','factory_bot','mapping_generation.launch.py',
-            'mode:='+mode,'session_id:='+identifier,'session_dir:='+directory,'anchor:='+json.dumps(anchor)])
+            'mode:='+mode,'backend:='+backend,'session_id:='+identifier,'session_dir:='+directory,'anchor:='+json.dumps(anchor)])
         if self.auto_visualize:
             try:self.open_visualizer()
             except Exception as error:self.visualizer_error=str(error)
