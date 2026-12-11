@@ -1,6 +1,6 @@
 # PHASE 2 of mapping: build the maps from the recording of phase 1. NO Gazebo.
 # The recording is played at half speed, so SLAM gets the whole CPU and twice the time
-# per scan. Three mappers listen to exactly the same data (Lab 3, stages A, B, C):
+# per scan. Three mappers listen to exactly the same data (stages A, B, C):
 #   SLAM Toolbox                 -> /map             final map (factory_map)
 #   ogm_mapper, ground-truth pose -> /ogm_map_truth  reference map (A: known poses)
 #   ogm_mapper, wheel odometry    -> /ogm_map_odom   drift map     (B: odometry poses)

@@ -1,11 +1,11 @@
 /* The arena simulator of navigation_env.ArenaEpisodes, one episode at a time, with the same step
  * order and the same floating-point operations: kinematic robot, 24-beam lidar (three rays per
- * 15-degree sector), walkers going back and forth, the course's dense progress reward. */
+ * 15-degree sector), walkers going back and forth, a dense progress reward. */
 #include <math.h>
 
 #include "internal.h"
 
-/* The course's Lab 7 discrete actions as normalised (forward, turn) pairs. */
+/* The six discrete actions as normalised (forward, turn) pairs. */
 const double nav_dqn_actions[NAV_DQN_ACTIONS][2] = {
     {0.6, 0.0}, {0.3, 0.5}, {0.3, -0.5}, {0.0, 0.7}, {0.0, -0.7}, {-0.4, 0.0}};
 

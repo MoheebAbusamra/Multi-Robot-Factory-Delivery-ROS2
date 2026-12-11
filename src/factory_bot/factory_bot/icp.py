@@ -1,4 +1,4 @@
-"""Scan-to-map ICP localization (Lab 4's ICP, used to keep the robot located on the saved map).
+"""Scan-to-map ICP localization (used to keep the robot located on the saved map).
 Plain Python + NumPy, no ROS, so it can be unit-tested.
 
 Idea: wheel odometry gives a GUESS of where the robot is. We place the lidar points on the
@@ -7,9 +7,8 @@ ICP repeatedly (1) pairs every scan point with its nearest wall point, (2) finds
 + translation that best moves the points onto their partners, and (3) applies it, until the
 points sit on the walls. The final pose is the corrected robot pose.
 
-Like the course says: ICP needs a good initial guess and overlap, and can lock onto a wrong
+ICP needs a good initial guess and overlap, and can lock onto a wrong
 alignment in repetitive geometry. Odometry gives the guess; checks below reject bad results.
-best_rigid_transform() follows icp() in the course's teaching/navigation.py (Lab 4).
 """
 import math
 
@@ -18,7 +17,7 @@ import numpy as np
 
 def best_rigid_transform(a, b):
     """Rotation R (2x2) and translation t that best move points a onto points b
-    (least squares, the SVD method used in Lab 4). Both are (N, 2) arrays, row i paired."""
+    (least squares, the SVD method). Both are (N, 2) arrays, row i paired."""
     ac, bc = a.mean(axis=0), b.mean(axis=0)
     u, _, vt = np.linalg.svd((a - ac).T @ (b - bc))
     rotation = vt.T @ u.T

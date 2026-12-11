@@ -1,6 +1,6 @@
-"""mapping_check: measures SLAM's INPUTS while mapping (Lab 3: "check scans, odometry,
-the laser-to-base transform and clock first ... tuning SLAM before checking its
-inputs makes diagnosis harder").
+"""mapping_check: measures SLAM's INPUTS while mapping (scans, odometry,
+the laser-to-base transform and clock), because tuning SLAM before checking its
+inputs makes diagnosis harder.
 
 Every 5 seconds (wall clock) it prints one line and adds one row to a CSV file:
   RTF          simulated seconds per real second (1.0 = real time)

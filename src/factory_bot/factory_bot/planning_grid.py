@@ -1,11 +1,11 @@
-"""PlanningGrid: turns the saved map into the grid the planners search (Lab 4: "a planning
-grid describes where the robot's CENTRE may go"). Plain Python + NumPy, no ROS.
+"""PlanningGrid: turns the saved map into the grid the planners search (a planning
+grid describes where the robot's CENTRE may go). Plain Python + NumPy, no ROS.
 
 Every cell gets a COST:
   1.0          free floor
   > 1.0        allowed but discouraged: close to walls (soft band), slow zone
   inf          never: walls, inflation (robot radius + margin), unknown, forbidden zones
-Grid convention (same as the course's Lab 4 code): grid[row, col]; row grows with map y,
+Grid convention: grid[row, col]; row grows with map y,
 col grows with map x; cell (0, 0) has its corner at the map origin.
 """
 import copy

@@ -4,7 +4,7 @@ picture for the report.
   ros2 run factory_bot track_benchmark
   ros2 run factory_bot track_benchmark --noise 0.05 --example TOOL_CRIB ASSEMBLY_A
   ros2 run factory_bot track_benchmark --controllers double_dqn ppo pso
-  ros2 run factory_bot track_benchmark --controllers gap hybrid_ppo --out /tmp/lab9     # Lab 9 modes
+  ros2 run factory_bot track_benchmark --controllers gap hybrid_ppo --out /tmp/hybrid   # hybrid modes
 Outputs in ~/factory_ws/results/: tracking_benchmark.csv, tracking_example.png
 
 PID and Pure Pursuit follow the A* route. The planner-free modes (Double DQN, PPO, PSO and their C
@@ -48,7 +48,7 @@ for _mode in TUNED:
     _untuned = _mode.removesuffix("_tuned")
     COLOURS[_mode] = tuple(min(255, int(c * .7 + 80)) for c in COLOURS[_untuned])
     NAMES[_mode] = NAMES[_untuned] + ", tuned"
-# Lab 9 modes: gap following alone and gap following + each policy (not in the default run; select
+# Hybrid modes: gap following alone and gap following + each policy (not in the default run; select
 # them with --controllers, e.g. --controllers gap hybrid_ppo)
 LAB9 = ("gap",) + tuple(f"hybrid_{mode}" for mode in CONTROLLERS[2:] + TUNED)
 for _mode in CONTROLLERS[2:] + TUNED:

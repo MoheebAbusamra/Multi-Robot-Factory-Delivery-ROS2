@@ -1,4 +1,4 @@
-"""icp_localizer: keeps ONE robot located on the saved map with scan-to-map ICP (Lab 4).
+"""icp_localizer: keeps ONE robot located on the saved map with scan-to-map ICP.
 Run one per robot, inside the robot's namespace (localization.launch.py does that).
 
 Every 2nd scan:

@@ -1,10 +1,10 @@
 """Planner-free navigation modes: Double DQN, PPO and PSO drive straight from sensors to commands.
 
-As in the course's Labs 7-9 there is no A* route: every 0.1 s a policy gets the 29-number
+There is no A* route: every 0.1 s a policy gets the 29-number
 observation (24 lidar/zone beams, goal distance and bearing, measured speed and turn rate; see
 navigation_env) and returns a normalised (forward, turn) action.
 
-  Double DQN   Stable-Baselines3 DQN with the Double DQN target, the course's six discrete actions
+  Double DQN   Stable-Baselines3 DQN with the Double DQN target, six discrete actions
   PPO          Stable-Baselines3 PPO with continuous actions (deterministic: the clipped mean)
   PSO          pyswarms' global-best particle swarm, every cycle, over the continuous action box:
                it rolls each candidate out for one second against the beam end points and scores
@@ -15,12 +15,12 @@ The '_c' and '_rust' modes are the same three with training, network evaluation 
 C (factory_navigation_c) or Rust (factory_navigation_rust). Torch, SB3, pyswarms and the native
 libraries load only when a mode needs them.
 
-Lab 9 modes (navigation_hybrid):
-  gap          the course's classical gap-following baseline on the same observation
+Hybrid modes (navigation_hybrid):
+  gap          the classical gap-following baseline on the same observation
   hybrid_*     gap following by default; one of the nine modes above (hybrid_double_dqn,
                hybrid_ppo_c, hybrid_pso_rust, ...) takes over for 3 s when the robot has stalled in
-               a tight spot or something is within 0.45 m at its front or sides (our one change to
-               the course's rule). The switch and gap following are Python for every backend."""
+               a tight spot or something is within 0.45 m at its front or sides (our change to
+               the base rule). The switch and gap following are Python for every backend."""
 from contextlib import contextmanager
 from functools import lru_cache, partial
 import math
@@ -136,8 +136,8 @@ BEAM_CENTRES = env.BEAM_CENTRES
 
 def swarm_target(beams, distance, bearing):
     """Where the swarm steers (robot frame): the goal when the way to it is open, otherwise the open
-    gap nearest the goal's bearing, LOOK metres in (gap following, as in the course's Lab 4
-    extension). A gap is three neighbouring sectors free beyond GAP_REACH (or the goal distance)."""
+    gap nearest the goal's bearing, LOOK metres in (gap following).
+    A gap is three neighbouring sectors free beyond GAP_REACH (or the goal distance)."""
     k = int(math.floor((bearing + math.pi) / env.SECTOR)) % env.N_BEAMS
     near = min(distance, 1.)
     if beams[k] >= distance and beams[(k + 1) % env.N_BEAMS] >= near and beams[k - 1] >= near:
@@ -323,7 +323,7 @@ LEARNED_MODES = tuple(POLICIES)    # the three algorithms in Python, C and Rust;
 
 
 class HybridPolicy:
-    """Lab 9 hybrid for one robot: gap following, and `mode` (one of LEARNED_MODES) when stuck.
+    """Hybrid controller for one robot: gap following, and `mode` (one of LEARNED_MODES) when stuck.
     act() needs the robot's position every decision; reset() starts a new goal."""
     uses_position = True
 

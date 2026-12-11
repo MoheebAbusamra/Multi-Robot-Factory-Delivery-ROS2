@@ -1,4 +1,4 @@
-"""Lab 9 hybrid and gap following: the course's starters/lab09/tests/test_hybrid.py cases with our
+"""Hybrid controller and gap following: the reference test cases (docs/sources.md) with our
 decision period (2 s = 20 decisions, 3 s = 30), plus the gap follower, the navigator-side follower
 and the arena evaluator's hooks."""
 import math
@@ -31,7 +31,7 @@ def obs_with_front(distance_m, rows=1):
 
 
 def controller(**kw):
-    kw.setdefault('risk_clearance', 0.)                  # the course's rule unless a test sets the risk rule
+    kw.setdefault('risk_clearance', 0.)                  # the base rule unless a test sets the risk rule
     return HybridSwitch(Constant(CLASSICAL), Constant(LEARNED), HybridConfig(**kw))
 
 
@@ -39,7 +39,7 @@ def same(action, expected):
     return np.array_equal(np.asarray(action).reshape(2), expected)
 
 
-# ------------------------------------------------------------------ the course's cases
+# ------------------------------------------------------------------ the reference cases
 
 def test_defaults_are_the_course_constants_at_our_decision_period():
     cfg = HybridConfig()
@@ -128,9 +128,9 @@ def test_reset_clears_history_between_episodes():
     assert c.handovers[0] == 0 and same(c(obs_with_front(0.3), [(0., 0.)]), CLASSICAL)
 
 
-# ------------------------------------------------------------------ parity with the course's code
-# Reference copies of arc_rl/baselines.make_gap_follow_policy and starters/lab09/hybrid.py
-# (HybridController) with the course's constants: beams scaled over 0.12-12 m, sectors labelled by
+# ------------------------------------------------------------------ parity with the reference code
+# Reference copies of the gap-following policy and the hybrid controller (docs/sources.md)
+# with the reference constants: beams scaled over 0.12-12 m, sectors labelled by
 # their left edge. With those conventions switched on, the port must give identical decisions.
 
 COURSE_ANGLES = np.linspace(-math.pi, math.pi, 24, endpoint=False)

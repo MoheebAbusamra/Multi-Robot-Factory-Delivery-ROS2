@@ -62,13 +62,13 @@ All three use the same held-out halls: the course's arena grammar with exactly t
 
 ## Statistics
 
-- **Intervals.** Every rate gets a Wilson 95 % interval over its episodes.
-- **Paired comparisons.** Every policy drives the same episodes, so two policies are compared episode by episode (McNemar's test on the per-episode outcomes stored in `scenarios.json`). Overlapping intervals do not by themselves mean there is no difference.
+- **Intervals.** Every rate gets a Wilson 95 % interval over its episodes (single-seed baseline tables only).
+- **Comparisons between configurations.** For the 5-seed study, each configuration's success rate is the mean over its 5 training seeds, with a Student t 95 % interval (4 degrees of freedom). A difference between two configurations (Double DQN − PPO, C − Python, tuned − untuned) is the difference of the two means, with a pooled two-sample t 95 % interval (8 degrees of freedom). The training seed is the unit, not the episode, because the 640 episodes of one model are not independent samples of training. No paired per-episode test was run, and no correction for multiple comparisons is applied: with about 40 comparisons, intervals that only just exclude zero are exploratory. Overlapping intervals do not by themselves mean there is no difference.
 - **Times.** Mean trip time and S3 response time are averaged over the episodes that succeeded, so they are not comparable between policies with very different success or reach rates.
 - **Current policies.** Each was trained with one seed, so its intervals show episode-to-episode variation only, not training variation.
 - **Final comparison.** It uses 5 training seeds (31-35) per algorithm, in Python and in C. Seed 31 is the set of policies shipped in `config/`; seeds 32-35 are trained with the same settings (3 M transitions). Each model is tested once in S1-S3 on all 640 test episodes. The report gives the mean success over the seeds with a 95 % Student t interval, and Double DQN minus PPO with a pooled two-sample t interval (seeds are independent training runs).
 - **Rust.** Rust and C have produced identical weights from the same seed (checked again for seeds 31 and 32 by `seed_study --parity`), so Rust is trained for seed 32 only, as a check, and shares C's results.
-- **Tuning.** PSO tuning of 2-3 hyperparameters of one algorithm uses validation only. The tuned and untuned versions are then compared on test in all three scenarios.
+- **Tuning.** PSO tuning of 3 hyperparameters of each of the two algorithms, using the C learner, uses validation arenas only. The tuned and untuned versions are then compared on test in all three scenarios.
 
 ## Baseline results (one training seed)
 
@@ -101,7 +101,7 @@ What the baseline shows:
 - **Walkers cost 5-8 points of success.** A walker came within 1 m in about 27 % of the S2 episodes, and walker contact ended 12-13 % of them. Timeouts also fall from S1 to S2, probably because a walker collision ends some episodes that would otherwise have timed out (not yet checked episode by episode).
 - **The emergency is the hard scenario.** Only 34-47 % of the robots reach the emergency goal, and those that do take 25-30 s. Only 17-26 % of the missions succeed. The successful S3 missions take more than twice as long as S1/S2 trips, which gives the walkers more chances, and collisions almost double. PPO in C/Rust has the shortest response time only because it reaches the emergency goal least often.
 - **The two algorithms fail differently, with every backend and in every scenario.** PPO collides two to three times as often as Double DQN in S1. Double DQN times out more: it hesitates where PPO pushes on.
-- **Which algorithm succeeds more depends on the backend.** In Python PPO leads in every scenario; in C/Rust Double DQN does. PPO in C/Rust in S3 is clearly the weakest of all. The intervals of the other pairs overlap, which does not show they are equal; the paired test on the stored per-episode outcomes decides that from the next run on.
+- **Which algorithm succeeds more depends on the backend.** In Python PPO leads in every scenario; in C/Rust Double DQN does. PPO in C/Rust in S3 is clearly the weakest of all. The intervals of the other pairs overlap, which does not show they are equal; the 5-seed study below settles it (no paired per-episode test was run).
 - **The same algorithm differs by up to 8 points between its Python and C/Rust training runs.** One training seed per configuration cannot separate the algorithm from training luck. That is why the final comparison retrains each configuration with 5 seeds.
 
 ## Final comparison: 5 training seeds
@@ -150,8 +150,8 @@ What the 5 seeds show:
 - **Training luck is large.** With the same algorithm and settings, the seed alone moves S1 success by 15-28 points. Double DQN in Python ranges from 36.9 % to 65.3 %. A comparison based on one training run per algorithm cannot be trusted.
 - **In C, Double DQN collides significantly less than PPO in every scenario:** 6.6 ± 5.5, 6.8 ± 5.6 and 11.8 ± 10.3 points fewer in S1, S2 and S3. It times out more, but not significantly. In Python the two collide equally often (the differences are within 2 points). The baseline's "PPO collides two to three times as often" held for seed 31 only, so the "Double DQN hesitates, PPO pushes on" pattern holds only for the C learners.
 - **The emergency is the hard scenario for both.** 39-48 % of the robots reach the emergency goal, only 18-27 % of the missions succeed, and collisions end 39-51 % of the S3 episodes.
-- **The C Double DQN beats Stable-Baselines3's.** C minus Python, with the same pooled t interval: +12.9 ± 12.7 points in S1, +8.9 ± 8.9 in S2 and +9.1 ± 9.4 in S3. That is significant in S1, only just in S2, and not in S3. For PPO, C leads by 1.0-4.2 points, which is not significant. The C learners also vary less between seeds. The two implementations differ in details that have not yet been compared one by one (see [rl-remaining-work.md](rl-remaining-work.md)).
-- **Conclusion.** For this task and training budget, the implementation and the training seed matter more than the choice between Double DQN and PPO. The C Double DQN combines the highest mean success with the fewest collisions.
+- **The C Double DQN scored higher than Stable-Baselines3's (exploratory).** C minus Python, with the same pooled t interval: +12.9 ± 12.7 points in S1, +8.9 ± 8.9 in S2 and +9.1 ± 9.4 in S3. The intervals only just exclude zero in S1 and S2, and with about 40 comparisons and no correction for multiple testing this is exploratory, not an established difference. For PPO, C leads by 1.0-4.2 points, which is not significant. The spread between seeds does not differ significantly between C and Python (F-test, p = 0.25-0.89). The two implementations differ in details that have not yet been compared one by one (see [rl-remaining-work.md](rl-remaining-work.md)).
+- **Conclusion.** For this task and training budget, the training seed, and possibly the implementation, matter more than the choice between Double DQN and PPO. The C Double DQN has the highest mean success and the fewest collisions of the untuned learners, but its lead over the others is not conclusive.
 
 ## The factory: S1-S3 on a map no policy was trained on
 
@@ -210,14 +210,20 @@ What the factory shows:
 
 With the course settings Double DQN collapsed completely on tuning seed 42 (no goal reached in any scenario); the tuned settings left no seed collapsed.
 
+**The validation scores are selection-biased.** Each "tuned" score is the best of 48 candidates, each the mean of 2 training seeds, so it overstates the true gain. Double DQN's default (30.2 %) is the mean of one normal seed (60.3 %) and one collapsed seed (0.0 %). Tuning budget: 8 particles × 6 iterations × 2 seeds × 3 M transitions = 288 M transitions per algorithm (C learner). Whether tuning helps is judged on the test arenas below, not on these numbers.
+
+**Tuned PPO explores with saturated actions.** The tuned entropy coefficient (0.0126, searched up to 10^-1.5 ≈ 0.032) drove the policy's log standard deviation to 2.35 and 2.46 (standard deviation about 10.5 and 11.7 on a normalised action range of ±1), against -0.56 and -0.55 (about 0.57) for the untuned PPO. Nearly every action sampled during training was therefore clipped to ±1, so tuned PPO trained with almost bang-bang exploration. Deployment and evaluation use the mean action, so nothing breaks at runtime, but it changes how the tuned PPO learned. Future tuning should cap the entropy coefficient (for example at 0.01) or bound the log standard deviation.
+
 **Tuned minus untuned on the test arenas** (5 seeds each, success points with the pooled 95 % t interval):
 
 | Learner | S1 static | S2 dynamic | S3 mission | Collisions S1 / S2 / S3 | Timeouts S1 / S2 / S3 |
 |---|---|---|---|---|---|
-| Double DQN, Python | +16.8 ± 11.9 | +12.8 ± 7.9 | +12.8 ± 8.2 | -3.6 / -2.7 / -0.4 | -13.2 / -10.2 / -12.5 |
-| Double DQN, C / Rust | +1.1 ± 8.7 | +1.8 ± 6.4 | +1.5 ± 7.2 | +0.3 / +0.4 / +2.1 | -1.3 / -2.2 / -3.6 |
+| Double DQN, Python | +16.8 ± 11.9 | +12.8 ± 7.9 | +12.8 ± 8.2 | -3.6 / -2.7 / -0.4 | -13.2 / -10.2 / -12.4 |
+| Double DQN, C / Rust | +1.1 ± 8.7 | +1.8 ± 6.4 | +1.5 ± 7.2 | +0.3 / +0.4 / +2.1 | -1.3 / -2.3 / -3.7 |
 | PPO, Python | +10.1 ± 7.4 | +7.5 ± 5.8 | +8.0 ± 5.9 | -1.2 / +0.1 / +1.1 | -8.9 / -7.6 / -9.1 |
 | PPO, C / Rust | +6.9 ± 6.5 | +5.4 ± 4.6 | +7.2 ± 5.3 | -0.1 / +0.6 / +1.8 | -6.9 / -6.0 / -8.9 |
+
+Values are rounded half away from zero.
 
 **Tuned success % on the test arenas and the factory trips** (mean over seeds 31-35 ± 95 % t half-width):
 
@@ -230,9 +236,9 @@ With the course settings Double DQN collapsed completely on tuning seed 42 (no g
 
 What tuning shows:
 
-- **Three of the four learners improved significantly on test**, by 5-17 points; the C Double DQN gained only 1-2 points (not significant).
+- **Three of the four learners improved on test** (Python Double DQN, Python PPO and C PPO, in all three scenarios), by 5.4-16.8 points; these intervals exclude zero without a multiple-comparison correction. The C learner that the swarm actually tuned gained +1.1 ± 8.7 (Double DQN, S1, not significant) and +6.9 ± 6.5 (PPO, S1).
 - **The gain comes from fewer timeouts** (6-13 points fewer for the three that improved); collisions did not change.
-- **Training became more repeatable**: the S1 half-width fell from 7.5 to 1.9 points for C PPO and from 13.5 to 4.8 for Python Double DQN.
+- **Seed-to-seed spread fell significantly only for C PPO**, in S1 and S3 (S1 half-width 7.5 to 1.9 points; F-test p = 0.022 and 0.014; Levene's test, which is more robust, is not significant). Other spreads changed, for example Python Double DQN's S1 half-width from 13.5 to 4.8, but not significantly with 5 seeds (F-test p = 0.07-0.92).
 - **The Python-C gap closed**: tuned Python Double DQN (69.5 % in S1) is level with C (66.7 %).
 - **The algorithms are still not significantly different**: tuned Double DQN minus PPO is -6.4 ± 6.5, -1.5 ± 4.6 and -2.6 ± 4.0 points in C and -2.6 ± 5.0, +1.1 ± 3.5 and -0.2 ± 5.3 in Python.
 - **In the factory the tuned models are the best learned policies**, and the gap to A* shrank from 30-42 points to 11-27. Tuned minus untuned is significant only for Python Double DQN in S1 and S2 (+29.5 ± 26.5, +27.6 ± 23.9) and Python PPO in S3 (+21.0 ± 15.9).
@@ -246,7 +252,7 @@ Both robots drive at once in every scenario (the multi-robot bonus):
 - **S2:** the same, with the forklift and the workers moving.
 - **S3:** two routine jobs go through the fleet manager (TOOL_CRIB to QC_LAB, ASSEMBLY_B to ASSEMBLY_A). 20 s after robot1 sets off with its cargo, `call_emergency STORES` is sent. The scheduler picks a robot, interrupts its job (keeping the cargo on board), and resumes the job after the emergency.
 
-The fleet manager passes the chosen controller on to the navigators: `send_job ... --controller ppo_c`, `call_emergency ... --controller ppo_c`, or the fleet manager's `controller` parameter for every job. Each run starts a fresh simulator. If ICP localization breaks (on the VM this happens when the host is overloaded), the run stops and is repeated once, and the table uses the last attempt.
+The fleet manager passes the chosen controller on to the navigators: `send_job ... --controller ppo_c`, `call_emergency ... --controller ppo_c`, or the fleet manager's `controller` parameter for every job. Each run starts a fresh simulator. If ICP localization breaks, the run stops and is repeated once; tuned PPO was also run as a second full batch. The first table shows the most recent attempt per mode and scenario; it is a demonstration (n = 1 per cell), not a ranking. The second table lists every attempt.
 
 | Mode | S1 goals reached | S2 goals reached | S3 jobs delivered | S3 emergency |
 | --- | --- | --- | --- | --- |
@@ -256,7 +262,50 @@ The fleet manager passes the chosen controller on to the navigators: `send_job .
 | Double DQN (C) | 5 / 6 | localization broke | 2 / 3 | robot1, 47.8 s |
 | PPO (C) | localization broke | localization broke | 1 / 2 routine (try 2) | not recorded in try 2 |
 
-Emergency times are simulated seconds from the call. With the A* controller and both tuned models, the interrupted job was resumed and delivered.
+Emergency times are simulated seconds from the call. With the A* controller and the tuned Double DQN, the interrupted job was resumed and delivered. For tuned PPO this happened in 1 of its 4 S3 attempts; localization broke in the other 3.
+
+**Every attempt** (batch = start time of the run; goals or jobs done out of those planned):
+
+| Mode | Scenario | Batch | Try | Done | Localization broke |
+| --- | --- | --- | --- | --- | --- |
+| pure_pursuit | S1 | 05:03 | 1 | 6/6 | – |
+| pure_pursuit | S2 | 05:10 | 1 | 6/6 | – |
+| pure_pursuit | S3 | 05:15 | 1 | 3/3 | – |
+| double_dqn_c | S1 | 05:27 | 1 | 5/6 | – |
+| double_dqn_c | S2 | 05:31 | 1 | 0/6 | yes (ICP lost) |
+| double_dqn_c | S2 | 05:36 | 2 | 0/6 | yes (ICP lost) |
+| double_dqn_c | S3 | 05:50 | 1 | 2/3 | – |
+| ppo_c | S1 | 05:57 | 1 | 3/6 | yes (ICP lost) |
+| ppo_c | S1 | 06:05 | 2 | 3/6 | yes (lidar scans stopped) |
+| ppo_c | S2 | 06:13 | 1 | 2/6 | yes (ICP lost) |
+| ppo_c | S2 | 06:20 | 2 | 3/6 | yes (lidar scans stopped) |
+| ppo_c | S3 | 06:26 | 1 | 1/3 | yes (ICP lost) |
+| ppo_c | S3 | 06:40 | 2 | 1/2 | – |
+| ppo_c_tuned | S1 | 12:29 | 1 | 6/6 | – |
+| ppo_c_tuned | S2 | 12:35 | 1 | 4/6 | yes (ICP lost) |
+| ppo_c_tuned | S2 | 12:43 | 2 | 6/6 | – |
+| ppo_c_tuned | S3 | 12:55 | 1 | 1/3 | yes (lidar scans stopped) |
+| ppo_c_tuned | S3 | 13:00 | 2 | 2/3 | yes (lidar scans stopped) |
+| double_dqn_c_tuned | S1 | 13:47 | 1 | 5/6 | – |
+| double_dqn_c_tuned | S2 | 13:59 | 1 | 5/6 | – |
+| double_dqn_c_tuned | S3 | 14:09 | 1 | 3/3 | – |
+| ppo_c_tuned | S1 | 14:16 | 1 | 3/6 | yes (lidar scans stopped) |
+| ppo_c_tuned | S1 | 14:25 | 2 | 6/6 | – |
+| ppo_c_tuned | S2 | 14:33 | 1 | 6/6 | – |
+| ppo_c_tuned | S3 | 14:44 | 1 | 2/3 | yes (ICP lost) |
+| ppo_c_tuned | S3 | 14:52 | 2 | 3/3 | – |
+
+**Localization breaks per mode:**
+
+| Mode | Attempts | Localization broke |
+| --- | --- | --- |
+| pure_pursuit | 3 | 0 |
+| double_dqn_c | 4 | 2 |
+| double_dqn_c_tuned | 3 | 0 |
+| ppo_c | 6 | 5 |
+| ppo_c_tuned | 10 | 5 |
+
+Localization broke in 10 of 16 PPO attempts and 2 of 10 attempts of the other modes. The cause is not established: half of the PPO breaks (5 of 10) are "lidar scans stopped arriving", which points at the simulator or its ROS bridge under load, but PPO's faster, more abrupt turning may also make scan matching harder. `scripts/gazebo/scenario_report.py` prints both tables from `results/gazebo_scenarios/gazebo_scenarios.csv`.
 
 **Switching models while running** (`scripts/gazebo/switch_demo.sh`). One simulator ran while robot1 drove between TOOL_CRIB and STORES, one leg per model. Before each leg the running navigator was switched with `ros2 param set /robot1/navigator controller MODE`, and the navigator reported the new mode for every goal. **All 12 models switched in, and 11 of 12 legs arrived** in 24-31 s. Double DQN (C) with the course settings was blocked too long.
 

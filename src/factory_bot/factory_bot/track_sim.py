@@ -1,4 +1,4 @@
-"""Kinematic test bench for the controllers (like Lab 4's teaching.navigation 'follow'): a
+"""Kinematic test bench for the controllers: a
 simulated robot drives a planned path with NO Gazebo, so controllers can be compared quickly
 under identical conditions. Plain Python + NumPy, no ROS.
 

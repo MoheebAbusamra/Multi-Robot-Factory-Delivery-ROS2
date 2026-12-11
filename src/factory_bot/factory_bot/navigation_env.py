@@ -1,16 +1,16 @@
 """The planner-free navigation task: observation contract, actions and the arena simulator.
 
-This follows the course's Lab 7-9 interface (arc_rl/nav_core.py). A policy gets no route and no
+A policy gets no route and no
 map. Every 0.1 s it sees 29 numbers and chooses the robot's speed and turn rate:
     24 beams      minimum range in each 15-degree sector around the laser (0.10 m ahead of the
                   centre), sector 0 starting at -pi, clipped to 0.12-12 m and scaled to 0-1 over
-                  0.12-4 m (the course scales over 12 m; see BEAM_SCALE)
+                  0.12-4 m (not over the full 12 m; see BEAM_SCALE)
     goal          distance (clipped at 20 m, scaled to 0-1), sine and cosine of its bearing
     velocity      measured forward speed / 0.5 m/s and turn rate / 1.8 rad/s
 In the factory the 24 beams combine the three lidars with the zone beams: rays cast against the
 restricted-zone rectangles, so a zone looks like a wall to the policy (the lidar cannot see it).
 
-Actions use the course's scale_action (forward up to 0.5 m/s, reverse down to -0.125 m/s, turning
+Actions use scale_action (forward up to 0.5 m/s, reverse down to -0.125 m/s, turning
 up to 1.8 rad/s), then the fleet's limits: the cruise speed (0.25 m/s), slowing down within 0.5 m
 of the goal, and 1.5 rad/s. The same limits apply in the simulator and on the robot.
 
@@ -24,12 +24,12 @@ from factory_bot import navigation_arenas as arenas
 
 N_BEAMS, RAYS_PER_BEAM = 24, 3
 LIDAR_MIN, LIDAR_MAX = 0.12, 12.0
-# Beams are scaled to 0-1 over LIDAR_MIN..BEAM_SCALE in the observation. The course scales over the
-# whole 12 m lidar range, which leaves a nearby obstacle at a few hundredths; with 4 m the same
+# Beams are scaled to 0-1 over LIDAR_MIN..BEAM_SCALE in the observation. Scaling over the
+# whole 12 m lidar range leaves a nearby obstacle at a few hundredths; with 4 m the same
 # PPO budget reached 153 instead of 119 of 200 validation episodes and collided less than half as often.
 BEAM_SCALE = 4.0
 MAX_GOAL_DISTANCE = 20.0
-V_MAX, V_REVERSE, W_MAX = 0.5, 0.125, 1.8          # course scale_action (robot limits)
+V_MAX, V_REVERSE, W_MAX = 0.5, 0.125, 1.8          # scale_action (robot limits)
 FLEET_SPEED, FLEET_TURN, SLOW_RADIUS = 0.25, 1.5, 0.5   # planning.yaml controller settings
 GOAL_TOLERANCE = 0.10
 CONTROL_PERIOD = 0.1
@@ -40,7 +40,7 @@ LASER_X = 0.10
 ROBOT_RADIUS = arenas.ROBOT_RADIUS
 OBS_SIZE = N_BEAMS + 5
 
-# The course's Lab 7 discrete actions (teaching/deep_q.py): forward, forward-left, forward-right,
+# The six discrete actions: forward, forward-left, forward-right,
 # turn left, turn right, slow reverse, as normalised (forward, turn) pairs.
 DQN_ACTIONS = np.array([[.6, 0.], [.3, .5], [.3, -.5], [0., .7], [0., -.7], [-.4, 0.]])
 
@@ -69,7 +69,7 @@ def scale_action(action, distance, speed=FLEET_SPEED, turn=FLEET_TURN):
 
 
 def observation(beams, distance, bearing, v, w):
-    """The 29-number observation, rows for many robots (course build_observation)."""
+    """The 29-number observation, rows for many robots."""
     beams = (np.clip(np.asarray(beams, dtype=float), LIDAR_MIN, BEAM_SCALE) - LIDAR_MIN) / (BEAM_SCALE - LIDAR_MIN)
     beams = beams.reshape(-1, N_BEAMS)
     rest = np.stack((np.minimum(distance, MAX_GOAL_DISTANCE) / MAX_GOAL_DISTANCE, np.sin(bearing),
@@ -161,8 +161,8 @@ def mover_positions(movers, phase):
 # ------------------------------------------------------------------ the simulator
 
 class ArenaEpisodes:
-    """Vectorised episodes in the packed arenas: kinematic differential drive (course FastNavEnv
-    step), 24-beam lidar, moving walkers, the course's dense progress reward. One step = 0.1 s.
+    """Vectorised episodes in the packed arenas: kinematic differential drive, 24-beam lidar,
+    moving walkers, a dense progress reward. One step = 0.1 s.
 
     Step order (the native libraries follow it exactly):
       1. d0 = distance to goal; (v, w) = scale_action(action, d0)
@@ -325,7 +325,7 @@ def make_env_class():
     from gymnasium import spaces
 
     class ArenaEnv(gym.Env):
-        """One arena episode for Stable-Baselines3. discrete=True: the course's six DQN actions;
+        """One arena episode for Stable-Baselines3. discrete=True: the six DQN actions;
         otherwise the continuous (forward, turn) Box. Reaching the goal or colliding terminates;
         the 600-step limit truncates (SB3 then bootstraps)."""
         metadata = {}
@@ -386,10 +386,10 @@ def evaluate(policy, seeds=arenas.VALIDATION_SEEDS, per_arena=20, record=False, 
     Returns counts of reached / collisions (zone collisions separately) / timeouts and the mean time
     of the successful episodes; with record=True also every trajectory.
 
-    A policy with `uses_position` (the Lab 9 hybrid) is also given the robots' current positions.
+    A policy with `uses_position` (the hybrid controller) is also given the robots' current positions.
     One that reports `last_learned` / `last_handover` gets its hand-overs and the share of decisions
     made by its learned half counted, over the running episodes only.
-    Lab 9's disturbed run: `noise` adds Gaussian noise of that standard deviation to every
+    Disturbed run: `noise` adds Gaussian noise of that standard deviation to every
     observation number and `delay` hands the policy the observation from that many steps earlier;
     positions given to a hybrid stay current, as in the lab.
 
@@ -398,7 +398,7 @@ def evaluate(policy, seeds=arenas.VALIDATION_SEEDS, per_arena=20, record=False, 
     which a walker came within WALKER_NEAR of the robot (`walker_near`); in S3 the emergencies that
     fired (`switched`) and were reached (`emergency_reached`) and the mean response time from the
     switch to the emergency goal. A `reached` S3 episode reached both goals in order. A policy with
-    new_goal(mask) (the Lab 9 hybrid) is told which rows' goal changed, as the navigator resets
+    new_goal(mask) (the hybrid controller) is told which rows' goal changed, as the navigator resets
     it for a new goal."""
     episodes = evaluation_episodes(seeds, per_arena)
     env = ArenaEpisodes(len(episodes), 0, seeds, scenario)
@@ -475,7 +475,7 @@ def evaluate(policy, seeds=arenas.VALIDATION_SEEDS, per_arena=20, record=False, 
 def scan_beams(scans):
     """24 beams from real LaserScans. Each scan is (ranges, angle_min, angle_increment, range_min,
     range_max, mount_x, mount_yaw) with the mount in the robot frame; every valid return is moved to
-    the laser at LASER_X and put in its 15-degree sector (course downsample_scan: minimum per
+    the laser at LASER_X and put in its 15-degree sector (minimum per
     sector). Sectors without a return read LIDAR_MAX."""
     beams = np.full(N_BEAMS, LIDAR_MAX)
     for ranges, angle_min, increment, range_min, range_max, mount_x, mount_yaw in scans:

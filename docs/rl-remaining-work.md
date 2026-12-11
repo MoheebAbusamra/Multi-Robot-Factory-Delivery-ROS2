@@ -16,7 +16,7 @@ The scenario definitions, the evaluation rules and the results so far are in [rl
 - **PSO tuning of both algorithms** (`tune_navigation`): three settings each, scored on validation only. Tuned models trained with seeds 31-35 in Python and C, plus Rust seed 31 (bit-identical to C). Tuned minus untuned on test and in the factory, and training curves, are in rl-scenarios.md.
 - **Twelve switchable learned modes.** Double DQN and PPO, in Python, C and Rust, untuned and tuned (`*_tuned`), seed-31 models in `config/`, selectable per navigator, per fleet job or from the dashboard.
 - **Fleet manager passes the controller on** (`send_job/call_emergency --controller`), and the Gazebo scripts are in `scripts/gazebo/`.
-- **Gazebo S1-S3 with two robots** (`scripts/gazebo/gazebo_scenarios.sh`) and the model-switching run (`scripts/gazebo/switch_demo.sh`); results in `results/gazebo_scenarios/`. Both tuned models delivered all 3 S3 jobs, emergency included, and all 12 models switched in on a running robot (11 of 12 legs arrived).
+- **Gazebo S1-S3 with two robots** (`scripts/gazebo/gazebo_scenarios.sh`) and the model-switching run (`scripts/gazebo/switch_demo.sh`); results in `results/gazebo_scenarios/`. A* and the tuned Double DQN delivered all 3 S3 jobs, emergency included, on the first try, and the tuned PPO on 1 of its 4 S3 attempts (localization broke in 10 of 16 PPO attempts and 2 of 10 others; see rl-scenarios.md); and all 12 models switched in on a running robot (11 of 12 legs arrived).
 - **Gazebo videos** (`VIDEO=1`, overhead camera `scripts/gazebo/overhead_camera.sdf`): one per run, delivered with the report, not in git.
 - **Report draft** (Word, to be moved to LaTeX), with figures and tables generated from the result files.
 

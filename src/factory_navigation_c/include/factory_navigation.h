@@ -1,7 +1,7 @@
 #ifndef FACTORY_NAVIGATION_H
 #define FACTORY_NAVIGATION_H
 
-/* Native C planner-free navigation for the factory fleet (course Labs 7-9 interface):
+/* Native C planner-free navigation for the factory fleet:
  * the arena simulator of navigation_env.ArenaEpisodes, the 29-64-64-n policy networks, the
  * per-cycle particle swarm and the Double DQN and PPO learners.
  * Weights use NumPy's layout: w[in][out], row-major. Arenas are navigation_arenas.packed(). */
@@ -59,7 +59,7 @@ void nav_random_seed(NavRandom *random, uint64_t seed);
 double nav_random_uniform(NavRandom *random);
 double nav_beam_scale(void);
 
-/* Normalised (forward, turn) in [-1, 1] -> (v, w): course scale_action, then the fleet limits. */
+/* Normalised (forward, turn) in [-1, 1] -> (v, w): scale_action, then the fleet limits. */
 void nav_scale_action(double forward, double turn, double distance, double speed, double max_turn,
                       double *v, double *w);
 

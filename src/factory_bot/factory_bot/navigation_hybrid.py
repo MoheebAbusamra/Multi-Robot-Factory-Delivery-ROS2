@@ -1,29 +1,28 @@
-"""Lab 9 hybrid: classical gap following by default, a learned policy when the robot is stuck.
+"""Hybrid controller: classical gap following by default, a learned policy when the robot is stuck.
 
-A port of the course's starters/lab09/hybrid.py and arc_rl/baselines.make_gap_follow_policy for
-the planner-free observation of navigation_env (24 lidar/zone beams, goal distance and bearing,
-measured speed and turn rate).
+Works on the planner-free observation of navigation_env (24 lidar/zone beams, goal distance and
+bearing, measured speed and turn rate). Adapted from reference code; see docs/sources.md.
 
-  gap_follow     the course's classical floor: score every forward heading by its clearance and
+  gap_follow     the classical floor: score every forward heading by its clearance and
                  its alignment with the goal, drive towards the best one; when every heading is
                  blocked, back off while turning towards the side with more room
-  HybridSwitch   the course's HybridController: gap following is the default; when the robot has
+  HybridSwitch   gap following is the default; when the robot has
                  moved less than 0.12 m over the last 2 s and the front +-0.6 rad is closer than
                  0.55 m, the learned policy takes over and keeps control for 3 s, at most 12
-                 times per episode. The switching rule is hand-written on purpose (Lab 9): a
+                 times per episode. The switching rule is hand-written on purpose: a
                  learned switch would fail exactly where the learned policy fails.
-                 Our one justified change (Lab 9 student work): the policy also takes over when
+                 Our change to the base rule: the policy also takes over when
                  anything within +-135 degrees is closer than 0.45 m (HybridConfig.risk_clearance;
                  COURSE_RULE switches it off).
 
-Same constants as the course, with three adaptations:
-  - the course counts its windows in 0.05 s control steps (40 and 60 steps); our policies decide
+Same constants as the reference rule, with three adaptations:
+  - the reference counts its windows in 0.05 s control steps (40 and 60 steps); our policies decide
     every 0.1 s, so the same 2 s and 3 s are 20 and 30 decisions
-  - the course scales clearance by its 12 m lidar range; our observation saturates at 4 m
+  - the reference scales clearance by its 12 m lidar range; our observation saturates at 4 m
     (navigation_env.BEAM_SCALE), so clearance is scaled by 4 m, keeping the term's 0-1 range
-  - beam directions are the sector centres; the course labels each sector by its left edge
+  - beam directions are the sector centres; the reference labels each sector by its left edge
 The switch keeps one state per robot (rows), so the arena evaluator can run many episodes at
-once; the navigator uses one row and passes its pose (the course passes the odometry position).
+once; the navigator uses one row and passes its pose (the reference passes the odometry position).
 """
 from dataclasses import dataclass
 import math
@@ -37,8 +36,8 @@ ANGLES = env.BEAM_CENTRES
 
 def gap_follow(obs, goal_weight=1.6, clearance_weight=1.0, safety_distance=0.55, turn_gain=1.5,
                angles=ANGLES, clearance_scale=env.BEAM_SCALE):
-    """The course's gap-following baseline: observations (N, 29) -> normalised actions (N, 2).
-    `angles` and `clearance_scale` exist so a test can set the course's own conventions."""
+    """Gap-following baseline: observations (N, 29) -> normalised actions (N, 2).
+    `angles` and `clearance_scale` exist so a test can set the reference conventions."""
     beams, _, goal_angle, _, _ = env.decode(obs)
     forward, ahead = np.abs(angles) < math.pi / 2, np.abs(angles) < 0.4
     left, right = (angles > 0.2) & (angles < 1.6), (angles < -0.2) & (angles > -1.6)
@@ -57,7 +56,7 @@ def gap_follow(obs, goal_weight=1.6, clearance_weight=1.0, safety_distance=0.55,
 
 
 class GapFollow:
-    """Gap following as a navigation mode of its own (the course's `policy:=gap`)."""
+    """Gap following as a navigation mode of its own."""
 
     def act(self, obs):
         return gap_follow(obs)
@@ -65,24 +64,23 @@ class GapFollow:
 
 @dataclass
 class HybridConfig:
-    stall_window: int = 20              # decisions, 2 s at 0.1 s (course: 40 steps at 20 Hz)
+    stall_window: int = 20              # decisions, 2 s at 0.1 s (reference: 40 steps at 20 Hz)
     stall_displacement: float = 0.12    # m
     tight_clearance: float = 0.55       # m ahead before the space counts as tight
-    handover_steps: int = 30            # commit to the learned policy for 3 s (course: 60 steps)
+    handover_steps: int = 30            # commit to the learned policy for 3 s (reference: 60 steps)
     max_handovers: int = 12             # safety cap per episode
-    # Our one change to the course's rule (Lab 9 student work: "one justified hybrid/risk change"):
+    # Our change to the base rule:
     # also hand over when anything within +-135 degrees is closer than this (m from the laser). Gap
     # following mostly fails by side swipes while driving, which the stall rule cannot see.
-    # 0.45 m was chosen on the validation arenas only (0.30-0.50 m tried); 0 = the course's rule only.
+    # 0.45 m was chosen on the validation arenas only (0.30-0.50 m tried); 0 = the base rule only.
     risk_clearance: float = 0.45
 
 
-COURSE_RULE = HybridConfig(risk_clearance=0.)   # the course's switching rule unchanged
+COURSE_RULE = HybridConfig(risk_clearance=0.)   # the base switching rule unchanged
 
 
 class HybridSwitch:
-    """Classical by default, learned when the classical controller is stuck (course
-    HybridController). Call it with observations (N, 29) and current positions (N, 2) once per
+    """Classical by default, learned when the classical controller is stuck. Call it with observations (N, 29) and current positions (N, 2) once per
     decision. The hand-over is committed for a fixed number of decisions rather than re-decided
     every time: re-deciding makes the controller oscillate at the boundary."""
     uses_position = True

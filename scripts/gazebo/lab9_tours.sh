@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lab 9 Gazebo tours: a fresh simulator per mode (movers off), then robot1's nav_test tour with that
+# Gazebo tours of the gap-following and hybrid modes: a fresh simulator per mode (movers off), then robot1's nav_test tour with that
 # mode; rows are appended to results/gazebo_nav.csv (a copy of it is kept first in
 # /tmp/gazebo_nav.before_lab9.csv). Prints the hand-overs and the navigator's ARRIVED / FAILED lines.
 #   scripts/gazebo/lab9_tours.sh gap hybrid_ppo_c hybrid_double_dqn_c

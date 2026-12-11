@@ -1,4 +1,4 @@
-"""Planner-free navigation modes (course Labs 7-9): arenas, the observation contract and its runtime
+"""Planner-free navigation modes: arenas, the observation contract and its runtime
 adapters, the simulator, the Python / C / Rust backends and the navigator-side follower."""
 import math
 import os
@@ -58,7 +58,7 @@ def test_goal_bearing_ahead_behind_left_and_across_the_wrap(goal, sine, cosine):
 
 
 def test_a_synthetic_360_degree_scan_gives_the_simulator_beams():
-    """The Lab 9 adapter check: a full scan of the same geometry, reduced by scan_beams, gives the
+    """The adapter check: a full scan of the same geometry, reduced by scan_beams, gives the
     simulator's beams. The 0.5-degree scan contains the simulator's three rays per sector, so its
     sector minima can only be shorter, and only a little."""
     sim = env.ArenaEpisodes(1, 4, arenas.VALIDATION_SEEDS)

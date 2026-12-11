@@ -1,5 +1,5 @@
 /* Double DQN and PPO (continuous actions) on 16 parallel training-arena episodes. Settings and
- * update rules follow the Stable-Baselines3 runs in train_navigation.py (course Lab 7 / Lab 8:
+ * update rules follow the Stable-Baselines3 runs in train_navigation.py (training
  * budget, network size, schedules, losses, gradient clipping, Adam settings, timeout bootstrapping),
  * so the backends can be compared. */
 #include <math.h>
@@ -36,7 +36,7 @@ int nav_train_double_dqn(const NavArenas *arenas, long steps, uint64_t seed, flo
 
 /* Double DQN with the three settings tuned by PSO exposed: Adam learning rate, the share of training
  * over which epsilon falls from 1 to 0.05, and the target-network update interval in transitions.
- * nav_train_double_dqn passes the course defaults (3e-4, 0.7, 1000). curve: as for PPO, two numbers
+ * nav_train_double_dqn passes the defaults (3e-4, 0.7, 1000). curve: as for PPO, two numbers
  * per 2048 transitions (success share and mean return of the episodes that ended in them). */
 int nav_train_double_dqn_tuned(const NavArenas *arenas, long steps, uint64_t seed, double rate,
                                double exploration_fraction, int target_interval, float *q_weights, double *curve)
@@ -174,7 +174,7 @@ int nav_train_ppo(const NavArenas *arenas, long steps, uint64_t seed, float *act
 }
 
 /* PPO with the three settings tuned by PSO exposed: Adam learning rate, clip range and entropy
- * coefficient. nav_train_ppo passes the course defaults (3e-4, 0.2, 0.005). If curve is not NULL it
+ * coefficient. nav_train_ppo passes the defaults (3e-4, 0.2, 0.005). If curve is not NULL it
  * receives two numbers per rollout of 2048 transitions: the share of the episodes ending in that
  * rollout that reached the goal, and their mean undiscounted return (NaN when none ended). */
 int nav_train_ppo_tuned(const NavArenas *arenas, long steps, uint64_t seed, double rate, double clip,
