@@ -1,5 +1,5 @@
 """ogm_mapper: builds the factory map with Occupancy Grid Mapping using KNOWN poses
-(the Lab 3 method). Every 2nd lidar scan is added to the grid at the robot's pose
+Every 2nd lidar scan is added to the grid at the robot's pose
 at the moment the scan was taken.
 
 pose_source:

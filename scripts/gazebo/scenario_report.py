@@ -191,16 +191,52 @@ def latest(rows, key):
     return [r for r in rows if r["run"] == last[key(r)]]
 
 
+def cell(v):
+    return "" if v in (None, "None") else v
+
+
+def attempts(rows):
+    """One summary per run of a mode and scenario, in time order: goals or jobs done and whether localization broke."""
+    runs = {}
+    for r in rows:
+        k = (r["run"], r["mode"], r["scenario"])
+        run = runs.setdefault(k, dict(run=r["run"], mode=r["mode"], scenario=r["scenario"], attempt=r["attempt"],
+                                      done=0, planned=0, broke=""))
+        if r["goal_or_job"]:
+            run["planned"] += 1
+        run["done"] += r["result"] in ("ARRIVED", "DELIVERED")
+        m = re.search(r"localization broke: ([^;]*)", r.get("notes") or "")
+        if m and not run["broke"]:
+            run["broke"] = m.group(1).strip() or "yes"
+    return sorted(runs.values(), key=lambda x: x["run"])
+
+
 def cmd_table(a):
-    rows = latest(read_csv(a.csv), lambda r: (r["mode"], r["scenario"]))
+    every = read_csv(a.csv)
+    rows = latest(every, lambda r: (r["mode"], r["scenario"]))
     if rows:
+        print("most recent attempt per mode and scenario (a demonstration, n = 1 per cell)\n")
         print("| mode | scenario | try | robot | goal / job | result | s | reason | blocked | waits/asides | "
               "closest robots m | ICP lost |")
         print("|---|---|---|---|---|---|---|---|---|---|---|---|")
         for r in rows:
             print(f"| {r['mode']} | {r['scenario']} | {r['attempt']} | {r['robot']} | {r['goal_or_job']} | "
-                  f"{r['result']} | {r['seconds']} | {r['reason']} | {r['blocked_count']} | "
-                  f"{r['traffic_waits']}/{r['traffic_asides']} | {r['robot_gap_min_m']} | {r['icp_lost']} |")
+                  f"{r['result']} | {cell(r['seconds'])} | {r['reason']} | {cell(r['blocked_count'])} | "
+                  f"{cell(r['traffic_waits'])}/{cell(r['traffic_asides'])} | {cell(r['robot_gap_min_m'])} | "
+                  f"{cell(r['icp_lost'])} |")
+        runs = attempts(every)
+        print("\nevery attempt\n\n| mode | scenario | run | try | done | localization broke |")
+        print("|---|---|---|---|---|---|")
+        for x in runs:
+            print(f"| {x['mode']} | {x['scenario']} | {x['run']} | {x['attempt']} | {x['done']}/{x['planned']} | "
+                  f"{x['broke'] or '–'} |")
+        per = {}
+        for x in runs:
+            n, b = per.get(x["mode"], (0, 0))
+            per[x["mode"]] = (n + 1, b + bool(x["broke"]))
+        print("\nlocalization breaks per mode\n\n| mode | attempts | localization broke |\n|---|---|---|")
+        for mode, (n, b) in per.items():
+            print(f"| {mode} | {n} | {b} |")
     switch = read_csv(a.switch) if a.switch else []
     for run in sorted({r["run"] for r in switch}):              # one table per demo run, oldest first
         print(f"\nswitching demo {run}\n\n| leg | mode set | navigator used | from -> to | result | s | reason |")

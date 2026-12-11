@@ -15,7 +15,7 @@ controller:               # shared by PID and Pure Pursuit
   slow_radius: 0.50       # m: start slowing down this close to the goal
   pid:
     kp: 2.0               # turn harder the bigger the heading error
-    ki: 0.0               # no steady bias to remove here, so off (course: "many leave it at 0")
+    ki: 0.0               # no steady bias to remove here, so off (it is commonly left at 0)
     kd: 0.10              # a little damping against overshoot
     integral_limit: 0.5   # anti-windup
   pure_pursuit:

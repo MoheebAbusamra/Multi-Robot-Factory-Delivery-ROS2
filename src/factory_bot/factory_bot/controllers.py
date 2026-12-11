@@ -1,4 +1,4 @@
-"""Path-following controllers (Lab 4): turn a planned path into speed commands (v, w).
+"""Path-following controllers: turn a planned path into speed commands (v, w).
 Plain Python, no ROS. Both controllers have the same interface:
 
     ctrl.set_path([(x, y), ...])                 # metres, map frame (from planners.path_to_world)
@@ -10,8 +10,7 @@ Pure Pursuit  drive the circular arc that passes through a point L metres ahead 
               curvature = 2*y_L / L^2  (y_L = how far left of the robot that point is),  w = v*curvature
 Shared rules (both): the target point only moves FORWARD along the path (never jumps back to
 an earlier part that passes nearby); if the target is far behind, turn on the spot first;
-slow down near the goal; never exceed the speed limits.
-Follows starters/algorithms/control.py in the course repo. """
+slow down near the goal; never exceed the speed limits."""
 import math
 
 

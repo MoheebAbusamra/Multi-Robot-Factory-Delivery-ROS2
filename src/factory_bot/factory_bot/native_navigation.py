@@ -84,7 +84,7 @@ def library(backend='c'):
     return lib
 
 
-# The settings PSO tunes (tune_navigation), with the course defaults; the names are Stable-Baselines3's, so
+# The settings PSO tunes (tune_navigation), with the untuned defaults; the names are Stable-Baselines3's, so
 # the same dict trains the Python, C and Rust learners.
 PPO_DEFAULTS = dict(learning_rate=3e-4, clip_range=0.2, ent_coef=0.005)
 DQN_DEFAULTS = dict(learning_rate=3e-4, exploration_fraction=0.7, target_update_interval=1000)
@@ -126,7 +126,7 @@ def unpack(packed, outputs):
 
 class NativeNetwork:
     """A 29-64-64-n policy network evaluated in C or Rust. kind 'double_dqn': six Q-values, act()
-    takes the best course action; kind 'ppo': two action means, act() clips them to [-1, 1]
+    takes the best action; kind 'ppo': two action means, act() clips them to [-1, 1]
     (PPO's deterministic action). log_std and the critic are kept for completeness."""
 
     def __init__(self, arrays, activation, kind, log_std=None, critic=None, backend='c'):

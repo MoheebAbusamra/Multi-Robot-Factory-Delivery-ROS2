@@ -25,15 +25,15 @@ Step 14 - dynamic replanning: lidar points that are not on the saved map go into
   BLOCKED: after wait_before_replan seconds -> replan around it (retry every retry_period if no way round)
   New goal with no way round what the lidar sees right now (e.g. the other robot standing in a narrow
   aisle) -> keep the goal, stay BLOCKED and retry; it may move (Step 17: the traffic manager makes it move)
-Planner-free modes (controller double_dqn / ppo / pso, also _c / _rust; course Labs 7-9): no A* route
+Planner-free modes (controller double_dqn / ppo / pso, also _c / _rust): no A* route
   and no replanning. Every 0.1 s the policy sees 24 beams (all three lidars plus zone beams cast against
   the restricted-zone rectangles), the goal's distance and bearing and the measured speed, and chooses
   the command. The navigator keeps the lidar proximity stop (no forward motion closer than
   stop_distance, no reversing without a clear rear scan) and gives up after blocked_timeout blocked or
   mapless_timeout in all. /plan carries the straight line to the goal; the algorithm is reported as "none".
-  Lab 9 modes run the same way: gap (the course's classical gap following) and hybrid_<mode> (gap
+  Hybrid modes run the same way: gap (classical gap following) and hybrid_<mode> (gap
   following, with that policy taking over for 3 s whenever the robot has stalled in a tight spot or,
-  our one change to the course's rule, something is within 0.45 m at its front or sides); each
+  our change to the base rule, something is within 0.45 m at its front or sides); each
   hand-over is logged and the goal's metrics include handovers and learned_fraction.
 Pose = TF map -> robotN/base_footprint (ICP correction + wheel odometry, Step 9).
 Ground truth is read ONLY to measure how well the robot did (goal error, cross-track), never to drive.
@@ -368,7 +368,7 @@ class Navigator(Node):
                                f"{result.expanded} cells expanded in {result.time_ms:.0f} ms")
 
     def start_mapless(self, goal, pose, follower):
-        """Planner-free goal (course Labs 7-9): no route, the policy steers from the fused lidar and
+        """Planner-free goal: no route, the policy steers from the fused lidar and
         zone beams. /plan carries the straight line to the goal, for the traffic manager and the
         dashboard; the metrics' cross-track error is measured from that line."""
         follower.set_goal(pose, (goal["x"], goal["y"]))
@@ -675,7 +675,7 @@ class Navigator(Node):
 
     def drive_mapless(self, pose, now):
         """One cycle of a planner-free mode. The policy decides from its observation; the navigator
-        keeps the conservative lidar proximity check of the course's policy_driver: no forward motion
+        keeps a conservative lidar proximity check: no forward motion
         with something closer than stop_distance in front (turning stays possible), no reversing
         without a clear rear scan, and FAILED after blocked_timeout blocked or mapless_timeout in all."""
         g = self.goal
@@ -690,7 +690,7 @@ class Navigator(Node):
         velocity = self.odom_velocity if fresh_odom else (0.0, 0.0)
         v, w, done = self.follower.step(pose, self.policy_beams(pose), velocity, now, self.speed_limit(pose))
         stats = self.follower.stats()
-        if stats and stats["handovers"] > g.get("handovers", 0):     # Lab 9 hybrid: learned policy takes over
+        if stats and stats["handovers"] > g.get("handovers", 0):     # hybrid: learned policy takes over
             g["handovers"] = stats["handovers"]
             self.get_logger().info(f"{self.robot}: stalled or close to an obstacle - {self.follower.policy.mode} "
                                    f"takes over for 3 s (hand-over {stats['handovers']})")
@@ -803,7 +803,7 @@ class Navigator(Node):
             g["driven_m"] = round(float(np.sum(np.linalg.norm(np.diff(track[:, :2], axis=0), axis=1))), 2)
         g["min_front_m"] = round(g["min_front"], 2) if math.isfinite(g["min_front"]) else None
         stats = getattr(self.follower, "stats", lambda: None)() if g.get("mapless") else None
-        if stats:                                 # Lab 9 hybrid
+        if stats:                                 # hybrid mode
             g["handovers"], g["learned_fraction"] = stats["handovers"], stats["learned_fraction"]
             reason = f"{reason} ({stats['handovers']} hand-overs, learned {stats['learned_fraction']:.0%})".strip()
         self.get_logger().info(f"{self.robot}: {state} {g['name']} in {g['travel_s']} s "

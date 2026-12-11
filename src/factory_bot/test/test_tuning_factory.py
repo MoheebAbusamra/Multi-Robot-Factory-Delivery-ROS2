@@ -18,7 +18,7 @@ def test_search_space_round_trip(algorithm):
     back = tune.settings(algorithm, p)
     assert all(math.isclose(back[k], defaults[k]) for k in defaults)
     low, high = tune.bounds(algorithm)
-    assert np.all(low <= p) and np.all(p <= high)          # the course settings lie inside the space
+    assert np.all(low <= p) and np.all(p <= high)          # the default settings lie inside the space
     assert tune.key(algorithm, defaults) == {'ppo': 'lr0.0003_clip0.2_ent0.005',
                                              'double_dqn': 'lr0.0003_expl0.7_target1000'}[algorithm]
     assert all(isinstance(tune.settings('double_dqn', x)['target_update_interval'], int) for x in (low, high))

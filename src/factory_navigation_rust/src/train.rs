@@ -49,7 +49,7 @@ pub fn double_dqn(arenas: &NavArenas, steps: usize, seed: u64) -> Vec<f32> {
 
 /// Double DQN with the three settings tuned by PSO given: Adam learning rate, the share of training
 /// over which epsilon falls from 1 to 0.05, and the target-network update interval in transitions.
-/// double_dqn passes the course defaults (3e-4, 0.7, 1000). If `curve` is given it receives two
+/// double_dqn passes the defaults (3e-4, 0.7, 1000). If `curve` is given it receives two
 /// numbers per 2048 transitions (double_dqn_curve_rows rows): the share of the episodes that ended in
 /// them that reached the goal, and their mean undiscounted return (NaN when none ended).
 pub fn double_dqn_tuned(arenas: &NavArenas, steps: usize, seed: u64, rate: f64, exploration_fraction: f64,
@@ -192,7 +192,7 @@ pub fn ppo(arenas: &NavArenas, steps: usize, seed: u64) -> (Vec<f32>, [f32; 2], 
 }
 
 /// PPO with the three settings tuned by PSO given: Adam learning rate, clip range and entropy
-/// coefficient. ppo passes the course defaults (3e-4, 0.2, 0.005). If `curve` is given it receives
+/// coefficient. ppo passes the defaults (3e-4, 0.2, 0.005). If `curve` is given it receives
 /// two numbers per rollout of 2048 transitions (ppo_curve_rows rows): the share of the episodes that
 /// ended in that rollout that reached the goal, and their mean undiscounted return (NaN when none ended).
 pub fn ppo_tuned(arenas: &NavArenas, steps: usize, seed: u64, rate: f64, clip: f64, entropy_coef: f64,

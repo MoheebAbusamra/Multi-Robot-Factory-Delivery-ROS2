@@ -1,4 +1,4 @@
-# Step 9: both robots keep themselves located on the SAME saved map with ICP (Lab 4).
+# Step 9: both robots keep themselves located on the SAME saved map with ICP.
 #   one map_server     -> /map (factory_map from Step 8), for RViz and later steps
 #   one icp_localizer per robot, in that robot's namespace -> TF map -> robotN/odom
 # Run AFTER the simulation is up; SLAM must NOT be running (two map->odom publishers fight).

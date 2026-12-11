@@ -294,7 +294,7 @@ def main():
     args = ap.parse_args()
     import torch
 
-    torch.set_num_threads(1)      # the course VM freezes when runs use every core
+    torch.set_num_threads(1)      # the VM freezes when runs use every core
     for job in args.jobs:
         algorithm, backend, seed = parse_job(job)
         start = time.perf_counter()

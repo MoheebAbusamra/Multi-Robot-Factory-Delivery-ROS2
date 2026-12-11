@@ -1,11 +1,10 @@
-"""Occupancy grid mapping with known poses (the Lab 3 method). Plain Python + NumPy, no ROS.
+"""Occupancy grid mapping with known poses. Plain Python + NumPy, no ROS.
 
 Each lidar beam gives two kinds of evidence:
   * the cells the beam passed through are probably FREE
   * the cell where the beam stopped is probably OCCUPIED
 Evidence is stored as log-odds and simply added up, so many scans can agree or
-disagree. A cell nobody has looked at stays UNKNOWN.
-. Compare it with your own Lab 3 mapper."""
+disagree. A cell nobody has looked at stays UNKNOWN."""
 import numpy as np
 
 

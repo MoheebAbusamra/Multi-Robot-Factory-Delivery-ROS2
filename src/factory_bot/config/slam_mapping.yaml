@@ -1,5 +1,5 @@
-# Copied from arc_nav/config/slam_toolbox.yaml (course repo). Only the frame and topic
-# names changed, to robot1's namespace. Do not tune without evidence (Lab 3).
+# Reference slam_toolbox settings (see docs/sources.md). Only the frame and topic
+# names changed, to robot1's namespace. Do not tune without evidence.
 slam_toolbox:
   ros__parameters:
     use_sim_time: true

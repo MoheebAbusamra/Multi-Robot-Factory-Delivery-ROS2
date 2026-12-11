@@ -29,7 +29,7 @@ pub const MAX_STEPS: c_int = 600;
 pub const LASER_X: f64 = 0.10;
 pub const ROBOT_RADIUS: f64 = 0.25;
 
-/// The course's Lab 7 discrete actions as normalised (forward, turn) pairs.
+/// The six discrete actions as normalised (forward, turn) pairs.
 pub const DQN_ACTIONS: [[f64; 2]; 6] = [[0.6, 0.0], [0.3, 0.5], [0.3, -0.5], [0.0, 0.7], [0.0, -0.7], [-0.4, 0.0]];
 
 /// Packed arenas (navigation_arenas.packed); the arrays are owned by the caller.
@@ -114,7 +114,7 @@ pub fn wrap(angle: f64) -> f64 {
     angle.sin().atan2(angle.cos())
 }
 
-/// Normalised (forward, turn) -> (v, w): course scale_action, then the fleet limits.
+/// Normalised (forward, turn) -> (v, w): scale_action, then the fleet limits.
 pub fn scale_action(forward: f64, turn: f64, distance: f64, speed: f64, max_turn: f64) -> (f64, f64) {
     let a0 = clip(forward, -1.0, 1.0);
     let a1 = clip(turn, -1.0, 1.0);

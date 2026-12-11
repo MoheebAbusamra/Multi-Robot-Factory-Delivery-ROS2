@@ -1,13 +1,13 @@
 """Random factory-like arenas for training and testing the planner-free navigation policies.
 
-Following the course's arena idea (arc_rl/arenas.py), every arena is drawn from one published
+Every arena is drawn from one published
 grammar and one integer seed identifies it completely. The grammar describes the kinds of things
 the factory has, not the factory itself: a walled hall with racks and conveyor bars, machines,
 restricted zones (seen through the zone beams, so they look like walls), pillars and pallets,
 people walking back and forth, and sometimes a partition wall with doorways. The real factory map
 is never used for training, so it stays a held-out transfer test.
 
-Seed ranges follow the course: training layouts 0-99, validation 500-509, test 1000-1009.
+Seed ranges: training layouts 0-99, validation 500-509, test 1000-1009.
 
 Arenas are packed into fixed-size arrays (padded, with counts) so that the Python, C and Rust
 environments simulate exactly the same worlds:

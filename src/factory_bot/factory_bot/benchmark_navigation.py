@@ -3,7 +3,7 @@ pyswarms), C (factory_navigation_c) and Rust (factory_navigation_rust).
 
   ros2 run factory_bot benchmark_navigation            # checks, decision timing, held-out scores
   ros2 run factory_bot benchmark_navigation --train    # also time every learner (training throughput)
-  ros2 run factory_bot benchmark_navigation --hybrid   # only the Lab 9 experiment -> <out>/hybrid.json
+  ros2 run factory_bot benchmark_navigation --hybrid   # only the hybrid experiment -> <out>/hybrid.json
   ros2 run factory_bot benchmark_navigation --scenarios   # Double DQN vs PPO in S1-S3 -> <out>/scenarios.json
 
 It checks that the native simulators, networks and swarm cost reproduce the Python ones, times one
@@ -139,15 +139,15 @@ def training_times(steps, seed=31):
 
 
 def hybrid_experiment(noise=.04, delay=2):
-    """Lab 9: gap following alone, each of the nine policies alone, and the hybrid of the two (gap
-    following, the policy when stuck) on the held-out arenas; then Lab 9's disturbed run on the
+    """Hybrid experiment: gap following alone, each of the nine policies alone, and the hybrid of the two (gap
+    following, the policy when stuck) on the held-out arenas; then a disturbed run on the
     validation arenas: Gaussian noise on every observation number and the observation `delay`
-    decisions late (the course: 0.04 and 3 steps of 0.05 s; 2 decisions of 0.1 s is the nearest
+    decisions late (reference: 0.04 and 3 steps of 0.05 s; 2 decisions of 0.1 s is the nearest
     delay at least as long). Every policy sees the same noise (seed 1)."""
     disturbed = lambda policy: env.evaluate(policy, arenas.VALIDATION_SEEDS, noise=noise, delay=delay, seed=1)  # noqa: E731
     gap = GapFollow()
     rows = {'gap': {**held_out(gap.act), 'disturbed': disturbed(gap.act)}}
-    print(f"{'mode':16s} {'':5s} {'alone':>12s} {'course rule':>12s} {'with risk':>12s} {'hand-overs':>11s} "
+    print(f"{'mode':16s} {'':5s} {'alone':>12s} {'base rule':>12s} {'with risk':>12s} {'hand-overs':>11s} "
           f"{'learned':>8s}   (reached/collisions/timeouts of 200; hand-overs, learned: with risk)")
     print(f"{'gap':16s} {'valid':5s} {fmt(rows['gap']['validation']):>12s}")
     print(f"{'':16s} {'test':5s} {fmt(rows['gap']['test']):>12s}")
@@ -223,14 +223,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--train', action='store_true', help='also time every learner')
     ap.add_argument('--train-steps', type=int, default=200_000, help='transitions per timed training run')
-    ap.add_argument('--hybrid', action='store_true', help='only the Lab 9 hybrid experiment (hybrid.json)')
+    ap.add_argument('--hybrid', action='store_true', help='only the hybrid experiment (hybrid.json)')
     ap.add_argument('--scenarios', action='store_true',
                     help='only Double DQN vs PPO in the static, dynamic and emergency scenarios (scenarios.json)')
     ap.add_argument('--out', default=os.path.expanduser('~/factory_ws/results/navigation_comparison'))
     args = ap.parse_args()
     import torch
 
-    torch.set_num_threads(1)    # many torch threads per run froze the course VM (load 26 on 6 cores)
+    torch.set_num_threads(1)    # many torch threads per run froze the VM (load 26 on 6 cores)
     if args.hybrid or args.scenarios:
         rows = hybrid_experiment() if args.hybrid else scenario_experiment()
         os.makedirs(args.out, exist_ok=True)

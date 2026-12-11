@@ -10,7 +10,7 @@ over both seeds, 640 episodes per scenario. The test arenas are not used, so tun
 models can be compared fairly on test afterwards (seed_study, backends *_tuned).
 
 The settings have Stable-Baselines3's names and meanings, so the tuned settings also train the
-Python (SB3) and Rust learners. Particle 0 starts at the course settings, so the first iteration
+Python (SB3) and Rust learners. Particle 0 starts at the default settings, so the first iteration
 also scores the untuned learner on the same validation episodes and seeds. All evaluations of an
 iteration run in parallel. Every finished evaluation is stored, so an interrupted run resumes
 where it stopped.

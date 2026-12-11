@@ -1,9 +1,9 @@
 """Train and evaluate the planner-free navigation policies.
 
-Double DQN is Stable-Baselines3's DQN with the Double DQN target and the course's six discrete
+Double DQN is Stable-Baselines3's DQN with the Double DQN target and six discrete
 actions; PPO is SB3's PPO with continuous (forward, turn) actions. Both learn in the random
-factory-like training arenas (layouts 0-99) with the course's observation and dense progress
-reward, using the course's Lab 7 / Lab 8 settings, and are scored on held-out layouts:
+factory-like training arenas (layouts 0-99) with the observation and dense progress
+reward of navigation_env, and are scored on held-out layouts:
 validation 500-509 while choosing settings, test 1000-1009 once they are frozen.
 
   ros2 run factory_bot train_navigation --algorithm ppo --output /tmp/ppo.zip
@@ -24,12 +24,12 @@ from factory_bot import navigation_arenas as arenas
 from factory_bot.navigation_env import evaluate, make_env_class
 from factory_bot.navigation_policies import act
 
-ENVS = 16             # parallel episodes (the course's PPO rollout: 4 x 512 = 16 x 128 transitions)
+ENVS = 16             # parallel episodes (PPO rollout: 16 x 128 = 2048 transitions)
 STEPS = 3_000_000     # default training budget in transitions (1M left PPO at 105, 3M reached 153 of 200)
 
 
 class DoubleDQN(DQN):
-    """SB3's DQN with the Double DQN target (van Hasselt et al., 2016; course Lab 7 td_targets):
+    """SB3's DQN with the Double DQN target (van Hasselt et al., 2016):
     the online network picks the next action and the target network scores it. Apart from those
     two lines this is SB3's DQN.train(); replay, exploration, target updates and optimisation all
     come from SB3."""
@@ -58,7 +58,7 @@ class DoubleDQN(DQN):
 
 
 def build(algorithm, env, seed, settings=None):
-    """The SB3 model for 'double_dqn' or 'ppo': two hidden layers of 64 units, course settings.
+    """The SB3 model for 'double_dqn' or 'ppo': two hidden layers of 64 units, default settings.
     settings: optional overrides of the settings tuned by PSO (native_navigation.DEFAULTS; for
     Double DQN learning_rate, exploration_fraction, target_update_interval; for PPO learning_rate,
     clip_range, ent_coef), the same names and meanings as in the C and Rust learners."""
@@ -71,14 +71,14 @@ def build(algorithm, env, seed, settings=None):
     tuned = {**DEFAULTS[algorithm], **(settings or {})}
     common = dict(gamma=.99, seed=seed, device='cpu', verbose=0)
     if algorithm == 'double_dqn':
-        # Course Lab 7: Adam 3e-4, batch 64, Huber loss, epsilon 1 -> 0.05 over 70 % of training,
+        # Defaults: Adam 3e-4, batch 64, Huber loss, epsilon 1 -> 0.05 over 70 % of training,
         # 16 sampled transitions per collected one (64 every 4 steps), target copied every 1000 steps.
         return DoubleDQN('MlpPolicy', env, learning_rate=tuned['learning_rate'], buffer_size=200_000,
                          learning_starts=5_000, batch_size=64, train_freq=1, gradient_steps=ENVS // 4,
                          target_update_interval=int(tuned['target_update_interval']),
                          exploration_fraction=tuned['exploration_fraction'], exploration_initial_eps=1.,
                          exploration_final_eps=.05, policy_kwargs=dict(net_arch=[64, 64]), **common)
-    # Course Lab 8 (teaching/train_policy.py): 2048-transition rollouts, minibatch 256, GAE 0.95,
+    # PPO defaults: 2048-transition rollouts, minibatch 256, GAE 0.95,
     # clip 0.2, entropy 0.005, Adam 3e-4, 10 epochs (SB3's default).
     return PPO('MlpPolicy', env, learning_rate=tuned['learning_rate'], n_steps=2048 // ENVS, batch_size=256,
                n_epochs=10, gae_lambda=.95, clip_range=tuned['clip_range'], ent_coef=tuned['ent_coef'],
