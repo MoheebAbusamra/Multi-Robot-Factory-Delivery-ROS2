@@ -1,0 +1,8 @@
+{
+ "algorithm": "ppo",
+ "backend": "sb3",
+ "seed": 31,
+ "steps": 3000000,
+ "train_seconds": null,
+ "source": "config/ppo.zip"
+}

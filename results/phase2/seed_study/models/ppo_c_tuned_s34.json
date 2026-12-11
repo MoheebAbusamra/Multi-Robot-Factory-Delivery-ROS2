@@ -1,0 +1,12 @@
+{
+ "algorithm": "ppo",
+ "backend": "c_tuned",
+ "seed": 34,
+ "steps": 3000000,
+ "train_seconds": 604.7070921619998,
+ "settings": {
+  "learning_rate": 0.0003572894844341777,
+  "clip_range": 0.10323822596530255,
+  "ent_coef": 0.012649625659243794
+ }
+}

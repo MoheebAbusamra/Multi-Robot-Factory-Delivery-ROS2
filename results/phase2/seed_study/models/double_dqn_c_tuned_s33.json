@@ -1,0 +1,12 @@
+{
+ "algorithm": "double_dqn",
+ "backend": "c_tuned",
+ "seed": 33,
+ "steps": 3000000,
+ "train_seconds": 640.1470347619979,
+ "settings": {
+  "learning_rate": 0.0001558388774032664,
+  "exploration_fraction": 0.630682415180431,
+  "target_update_interval": 3179
+ }
+}

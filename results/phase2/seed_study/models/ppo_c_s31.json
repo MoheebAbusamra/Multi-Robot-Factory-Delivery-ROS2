@@ -1,0 +1,8 @@
+{
+ "algorithm": "ppo",
+ "backend": "c",
+ "seed": 31,
+ "steps": 3000000,
+ "train_seconds": null,
+ "source": "config/ppo_c.npz"
+}
