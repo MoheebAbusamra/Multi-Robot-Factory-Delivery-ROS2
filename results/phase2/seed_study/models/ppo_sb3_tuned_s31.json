@@ -1,0 +1,12 @@
+{
+ "algorithm": "ppo",
+ "backend": "sb3_tuned",
+ "seed": 31,
+ "steps": 3000000,
+ "train_seconds": 1921.7077136730004,
+ "settings": {
+  "learning_rate": 0.0003572894844341777,
+  "clip_range": 0.10323822596530255,
+  "ent_coef": 0.012649625659243794
+ }
+}

@@ -202,7 +202,7 @@ def scenario_row(r):
 
 
 def scenario_experiment(splits=('validation', 'test'), per_arena=arenas.PAIRS, modes=SCENARIO_MODES):
-    """Double DQN against PPO (Python, C, Rust) in the three scenarios of docs/rl-scenarios.md:
+    """Double DQN against PPO (Python, C, Rust) in the three scenarios of docs/phase2/rl-scenarios.md:
     S1 static, S2 dynamic, S3 emergency, every start/goal pair of the held-out arenas."""
     seeds = {'validation': arenas.VALIDATION_SEEDS, 'test': arenas.TEST_SEEDS}
     rows = {}
@@ -226,7 +226,7 @@ def main():
     ap.add_argument('--hybrid', action='store_true', help='only the hybrid experiment (hybrid.json)')
     ap.add_argument('--scenarios', action='store_true',
                     help='only Double DQN vs PPO in the static, dynamic and emergency scenarios (scenarios.json)')
-    ap.add_argument('--out', default=os.path.expanduser('~/factory_ws/results/navigation_comparison'))
+    ap.add_argument('--out', default=os.path.expanduser('~/factory_ws/results/phase2/navigation_comparison'))
     args = ap.parse_args()
     import torch
 

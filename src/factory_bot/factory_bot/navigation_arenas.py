@@ -57,7 +57,7 @@ class Grammar:
 
 GRAMMAR = Grammar()
 
-# The scenario comparison (docs/rl-scenarios.md) uses the same grammar with exactly two walkers per
+# The scenario comparison (docs/phase2/rl-scenarios.md) uses the same grammar with exactly two walkers per
 # arena. Walkers are drawn after the walls, racks, machines, zones and pillars, so every seed gives
 # the same hall as GRAMMAR; only the walkers and the start/goal pairs (kept clear of walking lines)
 # differ. 'mixed' is the training grammar; 'static' drops the walkers of the scenario arenas, so S1

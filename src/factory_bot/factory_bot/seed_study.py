@@ -1,4 +1,4 @@
-"""Training-seed study for the scenario comparison (docs/rl-scenarios.md).
+"""Training-seed study for the scenario comparison (docs/phase2/rl-scenarios.md).
 
 One training run per configuration cannot separate the algorithm from training luck, so Double DQN
 and PPO are trained with several seeds per backend, every model is tested once in S1-S3 (all 640
@@ -30,7 +30,7 @@ ALGORITHMS = ('double_dqn', 'ppo')
 BASES = ('sb3', 'c', 'rust')
 BACKENDS = BASES + tuple(f'{b}_tuned' for b in BASES)   # *_tuned: trained with the PSO-tuned settings
 SCENARIOS = ('static', 'dynamic', 'emergency')
-OUT = Path(os.path.expanduser('~/factory_ws/results/seed_study'))
+OUT = Path(os.path.expanduser('~/factory_ws/results/phase2/seed_study'))
 # two-sided 95 % Student t quantiles by degrees of freedom
 T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262,
        10: 2.228, 12: 2.179, 14: 2.145, 16: 2.120, 18: 2.101}

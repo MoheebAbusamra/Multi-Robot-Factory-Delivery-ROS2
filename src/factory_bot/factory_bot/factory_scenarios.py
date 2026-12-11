@@ -1,4 +1,4 @@
-"""factory_scenarios: the three scenarios of docs/rl-scenarios.md on the real factory map.
+"""factory_scenarios: the three scenarios of docs/phase2/rl-scenarios.md on the real factory map.
 
 Every station-to-station trip (21) is driven with the kinematic robot of track_benchmark: the same
 start, pose noise, speed and acceleration limits, lidar beams ray-cast on the map, the navigator's
@@ -16,7 +16,7 @@ front proximity stop and slow-down, and a 240 s limit per trip. No policy was tr
                 from the trip's goal and 2 m from its start.
 
 Drivers:
-  learned models  Double DQN / PPO from the seed study (results/seed_study/models), driven like the
+  learned models  Double DQN / PPO from the seed study (results/phase2/seed_study/models), driven like the
                   navigator's planner-free modes (MaplessFollower), no route
   pure_pursuit,   A* route followed by the controller, with the navigator's dynamic replanning:
   pid             blocked 2 s by something in front -> plan again around the movers within 3 m
@@ -41,8 +41,8 @@ import yaml
 
 from factory_bot import navigation_env as env
 
-OUT = Path(os.path.expanduser('~/factory_ws/results/factory_scenarios'))
-MODELS = Path(os.path.expanduser('~/factory_ws/results/seed_study/models'))
+OUT = Path(os.path.expanduser('~/factory_ws/results/phase2/factory_scenarios'))
+MODELS = Path(os.path.expanduser('~/factory_ws/results/phase2/seed_study/models'))
 SCENARIOS = ('static', 'dynamic', 'emergency')
 CLASSICAL = ('pure_pursuit', 'pid')
 # Rust is left out: its weights are identical to C's (seed_study --parity)
