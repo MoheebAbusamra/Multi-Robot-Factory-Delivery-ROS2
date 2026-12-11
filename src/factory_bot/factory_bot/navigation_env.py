@@ -34,6 +34,8 @@ FLEET_SPEED, FLEET_TURN, SLOW_RADIUS = 0.25, 1.5, 0.5   # planning.yaml controll
 GOAL_TOLERANCE = 0.10
 CONTROL_PERIOD = 0.1
 MAX_STEPS = 600
+EMERGENCY_MAX_STEPS = 1200       # S3: the whole mission (routine -> emergency -> routine), 120 s
+WALKER_NEAR = 1.0                # m, robot centre to walker centre: the walker mattered (contact at 0.5 m)
 LASER_X = 0.10
 ROBOT_RADIUS = arenas.ROBOT_RADIUS
 OBS_SIZE = N_BEAMS + 5
@@ -131,6 +133,25 @@ def segment_distance(px, py, segments, mask):
     return np.where(mask, d, np.inf)
 
 
+def emergency_for(pairs, k, u_time, u_offset=0.):
+    """Scenario S3 for start/goal pair k of one arena (pairs (PAIRS, 4)): (switch step, emergency
+    goal or None). The switch comes 2-6 s in (u_time in [0, 1)) but no later than 40 % of the
+    straight-line distance at the fleet's cruise speed, so the routine goal cannot be reached first.
+    The emergency goal is the goal of the first later pair (k + 1 + offset, k + 2 + offset, ...,
+    wrapping) at least 3 m from the routine goal and 2 m from the start; every pair point lies in
+    the arena's connected free space, clear of walking lines."""
+    count = len(pairs)
+    sx, sy, gx, gy = pairs[k]
+    seconds = min(2. + 4. * u_time, .4 * math.hypot(gx - sx, gy - sy) / FLEET_SPEED)
+    switch_step = max(1, int(seconds / CONTROL_PERIOD))
+    first = 1 + int(u_offset * (count - 1))
+    for j in range(count - 1):
+        ex, ey = pairs[(k + first + j) % count, 2:4]
+        if math.hypot(ex - gx, ey - gy) >= 3. and math.hypot(ex - sx, ey - sy) >= 2.:
+            return switch_step, (float(ex), float(ey))
+    return switch_step, None
+
+
 def mover_positions(movers, phase):
     """Walkers go back and forth between their two end points; phase in [0, 2)."""
     tri = np.where(phase < 1., phase, 2. - phase)
@@ -152,10 +173,18 @@ class ArenaEpisodes:
       5. reward = 3 (d0 - d1) - 0.01 - 0.15 max(0, 0.5 - min beam) - 0.005 |w|
                   + 60 reached - 60 collision
       6. terminated = reached or collision; truncated after 600 steps (60 s)
-    Reset draws, in order: arena, start/goal pair, heading, the two walker phases."""
+    Reset draws, in order: arena, start/goal pair, heading, the two walker phases.
 
-    def __init__(self, count, seed, seeds=arenas.TRAIN_SEEDS):
-        self.arenas = arenas.packed(tuple(seeds))
+    `scenario` picks the arenas (navigation_arenas.SCENARIOS; 'mixed' is the training grammar).
+    With an emergency set (set_emergency, or drawn on reset in the 'emergency' scenario) the step
+    first replaces the routine goal by the emergency goal once `steps` reaches the switch step, so
+    the progress d0 is measured to the new goal; reaching the emergency goal earns +60 without
+    terminating and restores the routine goal; the episode then ends at the routine goal or after
+    EMERGENCY_MAX_STEPS."""
+
+    def __init__(self, count, seed, seeds=arenas.TRAIN_SEEDS, scenario='mixed'):
+        self.scenario = scenario
+        self.arenas = arenas.packed(tuple(seeds), scenario)
         self.count = count
         self.rng = np.random.default_rng(seed)
         self.arena = np.zeros(count, dtype=np.int64)
@@ -164,6 +193,11 @@ class ArenaEpisodes:
         self.velocity = np.zeros((count, 2))
         self.phase = np.zeros((count, arenas.MAX_MOVERS))
         self.steps = np.zeros(count, dtype=np.int64)
+        self.routine_goal = np.zeros((count, 2))
+        self.emergency_goal = np.zeros((count, 2))
+        self.switch_step = np.full(count, -1, dtype=np.int64)    # -1: no emergency
+        self.leg = np.zeros(count, dtype=np.int64)               # 0 routine, 1 emergency, 2 routine resumed
+        self.max_steps = np.full(count, MAX_STEPS, dtype=np.int64)
         self.reset(np.ones(count, dtype=bool))
 
     def reset(self, mask):
@@ -174,15 +208,27 @@ class ArenaEpisodes:
             heading = -math.pi + 2 * math.pi * self.rng.random()
             phases = [2. * self.rng.random() for _ in range(arenas.MAX_MOVERS)]
             self.place(i, arena, pair, heading, phases)
+            if self.scenario == 'emergency':          # drawn after the others: other scenarios keep their stream
+                switch_step, goal = emergency_for(a['pairs'][arena], pair, self.rng.random(), self.rng.random())
+                if goal is not None:
+                    self.set_emergency(i, switch_step, goal)
 
     def place(self, i, arena, pair, heading, phases):
         sx, sy, gx, gy = self.arenas['pairs'][arena, pair]
         self.arena[i] = arena
         self.pose[i] = sx, sy, heading
         self.goal[i] = gx, gy
+        self.routine_goal[i] = gx, gy
         self.velocity[i] = 0., 0.
         self.phase[i] = phases
         self.steps[i] = 0
+        self.switch_step[i], self.leg[i], self.max_steps[i] = -1, 0, MAX_STEPS
+
+    def set_emergency(self, i, switch_step, goal):
+        """At step `switch_step` the emergency goal replaces the routine goal (scenario S3)."""
+        self.switch_step[i] = switch_step
+        self.emergency_goal[i] = goal
+        self.max_steps[i] = EMERGENCY_MAX_STEPS
 
     def set_state(self, i, arena, pose, goal, velocity, phases, steps):
         """An arbitrary state, for checking the native environments against this one."""
@@ -217,8 +263,20 @@ class ArenaEpisodes:
         distance, bearing = self.goal_relative()
         return observation(beams, distance, bearing, self.velocity[:, 0], self.velocity[:, 1])
 
+    def walker_gap(self):
+        """Distance from each robot's centre to the nearest walker's centre (inf without walkers)."""
+        movers = self.arenas['movers'][self.arena]
+        mx, my = mover_positions(movers, self.phase)
+        gap = np.hypot(self.pose[:, None, 0] - mx, self.pose[:, None, 1] - my)
+        real = np.arange(arenas.MAX_MOVERS)[None, :] < self.arenas['mover_count'][self.arena][:, None]
+        return np.where(real, gap, np.inf).min(axis=1)
+
     def step(self, actions):
         """Normalised actions (N, 2) -> (observations, rewards, terminated, truncated, info)."""
+        switched = (self.leg == 0) & (self.switch_step >= 0) & (self.steps >= self.switch_step)
+        if switched.any():                                   # S3: the emergency replaces the routine goal
+            self.goal[switched] = self.emergency_goal[switched]
+            self.leg[switched] = 1
         d0, _ = self.goal_relative()
         v, w = scale_action(actions, d0)
         x, y, th = self.pose.T
@@ -239,17 +297,24 @@ class ArenaEpisodes:
         circle_gap = np.hypot(x[:, None] - circles[..., 0], y[:, None] - circles[..., 1]) - circles[..., 2]
         circle_gap = np.where(circle_mask, circle_gap, np.inf)
         collision = (wall.min(axis=1) < ROBOT_RADIUS) | (circle_gap.min(axis=1) < ROBOT_RADIUS)
+        walker_hit = circle_gap[:, arenas.MAX_CIRCLES:].min(axis=1) < ROBOT_RADIUS
         d1, _ = self.goal_relative()
-        reached = (d1 <= GOAL_TOLERANCE) & ~collision
+        at_goal = (d1 <= GOAL_TOLERANCE) & ~collision
+        emergency_reached = at_goal & (self.leg == 1)        # S3: +60, then back to the routine goal
+        reached = at_goal & ~emergency_reached
         rays = cast(x + LASER_X * np.cos(th), y + LASER_X * np.sin(th), th, segments, segment_mask,
                     circles, circle_mask)
         beams = beams_from_rays(rays)
         nearest = beams.min(axis=1)
         reward = 3. * (d0 - d1) - .01 - .15 * np.maximum(0., .5 - nearest) - .005 * np.abs(w)
-        reward = reward + 60. * reached - 60. * collision
+        reward = reward + 60. * at_goal - 60. * collision
+        if emergency_reached.any():
+            self.goal[emergency_reached] = self.routine_goal[emergency_reached]
+            self.leg[emergency_reached] = 2
         terminated = reached | collision
-        truncated = ~terminated & (self.steps >= MAX_STEPS)
-        info = dict(reached=reached, collision=collision, zone=zone_hit & collision)
+        truncated = ~terminated & (self.steps >= self.max_steps)
+        info = dict(reached=reached, collision=collision, zone=zone_hit & collision,
+                    walker=walker_hit & collision & ~zone_hit, switched=switched, emergency_reached=emergency_reached)
         return self.observation(beams), reward, terminated, truncated, info
 
 
@@ -265,8 +330,8 @@ def make_env_class():
         the 600-step limit truncates (SB3 then bootstraps)."""
         metadata = {}
 
-        def __init__(self, discrete=False, seeds=arenas.TRAIN_SEEDS):
-            self.discrete, self.seeds = discrete, tuple(seeds)
+        def __init__(self, discrete=False, seeds=arenas.TRAIN_SEEDS, scenario='mixed'):
+            self.discrete, self.seeds, self.scenario = discrete, tuple(seeds), scenario
             self.observation_space = spaces.Box(OBS_LOW, OBS_HIGH, dtype=np.float32)
             self.action_space = (spaces.Discrete(len(DQN_ACTIONS)) if discrete
                                  else spaces.Box(-1., 1., shape=(2,), dtype=np.float32))
@@ -275,7 +340,7 @@ def make_env_class():
         def reset(self, *, seed=None, options=None):
             super().reset(seed=seed)
             if self.episodes is None or seed is not None:
-                self.episodes = ArenaEpisodes(1, int(self.np_random.integers(2**31)), self.seeds)
+                self.episodes = ArenaEpisodes(1, int(self.np_random.integers(2**31)), self.seeds, self.scenario)
             else:
                 self.episodes.reset(np.ones(1, dtype=bool))
             return self.episodes.observation()[0], {}
@@ -302,7 +367,21 @@ def evaluation_episodes(seeds, per_arena=20):
     return out
 
 
-def evaluate(policy, seeds=arenas.VALIDATION_SEEDS, per_arena=20, record=False, noise=0., delay=0, seed=0):
+def emergency_schedule(seeds, episodes):
+    """Scenario S3's fixed schedule for evaluation_episodes(seeds, ...): (switch step, emergency
+    goal) per episode, the same for every policy and backend (docs/rl-scenarios.md)."""
+    pairs = arenas.packed(tuple(seeds), 'emergency')['pairs']
+    out = []
+    for a, k, _, _ in episodes:
+        switch_step, goal = emergency_for(pairs[a], k, ((k + 1) * 0.6180339887 + a * 0.7548776662) % 1.)
+        if goal is None:
+            raise RuntimeError(f'arena {a}, pair {k}: no emergency goal')
+        out.append((switch_step, goal))
+    return out
+
+
+def evaluate(policy, seeds=arenas.VALIDATION_SEEDS, per_arena=20, record=False, noise=0., delay=0, seed=0,
+             scenario='mixed'):
     """Run a policy (observations (N, 29) -> normalised actions (N, 2)) on fixed held-out episodes.
     Returns counts of reached / collisions (zone collisions separately) / timeouts and the mean time
     of the successful episodes; with record=True also every trajectory.
@@ -312,21 +391,35 @@ def evaluate(policy, seeds=arenas.VALIDATION_SEEDS, per_arena=20, record=False, 
     made by its learned half counted, over the running episodes only.
     Lab 9's disturbed run: `noise` adds Gaussian noise of that standard deviation to every
     observation number and `delay` hands the policy the observation from that many steps earlier;
-    positions given to a hybrid stay current, as in the lab."""
+    positions given to a hybrid stay current, as in the lab.
+
+    `scenario` (navigation_arenas.SCENARIOS) picks the arenas; 'emergency' adds the S3 schedule.
+    Also counted: collisions with walkers (`walker_collisions`, part of `collisions`) and episodes in
+    which a walker came within WALKER_NEAR of the robot (`walker_near`); in S3 the emergencies that
+    fired (`switched`) and were reached (`emergency_reached`) and the mean response time from the
+    switch to the emergency goal. A `reached` S3 episode reached both goals in order. A policy with
+    new_goal(mask) (the Lab 9 hybrid) is told which rows' goal changed, as the navigator resets
+    it for a new goal."""
     episodes = evaluation_episodes(seeds, per_arena)
-    env = ArenaEpisodes(len(episodes), 0, seeds)
+    env = ArenaEpisodes(len(episodes), 0, seeds, scenario)
     for i, (a, k, heading, phases) in enumerate(episodes):
         env.place(i, a, k, heading, phases)
+    if scenario == 'emergency':
+        for i, (switch_step, goal) in enumerate(emergency_schedule(seeds, episodes)):
+            env.set_emergency(i, switch_step, goal)
     running = np.ones(len(episodes), dtype=bool)
     outcome = np.full(len(episodes), 'timeout', dtype=object)
     time_s = np.zeros(len(episodes))
     tracks = [[tuple(env.pose[i, :2])] for i in range(len(episodes))] if record else None
     uses_position = getattr(policy, 'uses_position', False)
+    goal_aware = callable(getattr(policy, 'new_goal', None))
     learned_steps, decisions, handovers = np.zeros(len(episodes)), np.zeros(len(episodes)), np.zeros(len(episodes))
+    walker_min = env.walker_gap()
+    switched, emergency_at = np.zeros(len(episodes), dtype=bool), np.full(len(episodes), -1, dtype=np.int64)
     rng = np.random.default_rng(seed)
     obs = env.observation()
     history = [obs] * (delay + 1)
-    for _ in range(MAX_STEPS):
+    for _ in range(int(env.max_steps.max())):
         seen = history[0] + (rng.normal(0., noise, obs.shape).astype(np.float32) if noise else 0.)
         actions = policy(seen, env.pose[:, :2].copy()) if uses_position else policy(seen)
         actions = np.asarray(actions, dtype=float).reshape(-1, 2)
@@ -336,13 +429,20 @@ def evaluate(policy, seeds=arenas.VALIDATION_SEEDS, per_arena=20, record=False, 
             decisions[running] += 1
         obs, _, terminated, _, info = env.step(actions)
         history = history[1:] + [obs]
+        walker_min = np.where(running, np.minimum(walker_min, env.walker_gap()), walker_min)
+        new_goal = running & (info['switched'] | info['emergency_reached'])
+        switched |= running & info['switched']
+        emergency_at[running & info['emergency_reached']] = env.steps[running & info['emergency_reached']]
+        if goal_aware and new_goal.any():
+            policy.new_goal(new_goal)
         if record:
             for i in np.flatnonzero(running):
                 tracks[i].append(tuple(env.pose[i, :2]))
         newly = running & terminated
         outcome[newly & info['reached']] = 'reached'
         outcome[newly & info['collision'] & info['zone']] = 'zone'
-        outcome[newly & info['collision'] & ~info['zone']] = 'collision'
+        outcome[newly & info['collision'] & ~info['zone'] & info['walker']] = 'walker'
+        outcome[newly & info['collision'] & ~info['zone'] & ~info['walker']] = 'collision'
         time_s[newly] = env.steps[newly] * CONTROL_PERIOD
         running &= ~terminated
         if not running.any():
@@ -350,14 +450,23 @@ def evaluate(policy, seeds=arenas.VALIDATION_SEEDS, per_arena=20, record=False, 
     reached = outcome == 'reached'
     blocked = np.array([k % 2 == 0 for _, k, _, _ in episodes])
     result = dict(episodes=len(episodes), reached=int(reached.sum()),
-                  collisions=int((outcome == 'collision').sum()), zone=int((outcome == 'zone').sum()),
+                  collisions=int(np.isin(outcome, ('collision', 'walker')).sum()), zone=int((outcome == 'zone').sum()),
                   timeouts=int((outcome == 'timeout').sum()),
                   reached_blocked=int((reached & blocked).sum()), reached_open=int((reached & ~blocked).sum()),
-                  mean_time_s=float(time_s[reached].mean()) if reached.any() else None)
+                  mean_time_s=float(time_s[reached].mean()) if reached.any() else None,
+                  walker_collisions=int((outcome == 'walker').sum()),
+                  walker_near=int((walker_min < WALKER_NEAR).sum()))
+    if scenario == 'emergency':
+        answered = emergency_at >= 0
+        response = (emergency_at - env.switch_step) * CONTROL_PERIOD
+        result.update(switched=int(switched.sum()), emergency_reached=int(answered.sum()),
+                      mean_response_s=float(response[answered].mean()) if answered.any() else None)
     if decisions.any():
         result.update(handovers=int(handovers.sum()), learned_fraction=float(learned_steps.sum() / decisions.sum()))
     if record:
         result['tracks'], result['outcomes'], result['episodes_list'] = tracks, outcome.tolist(), episodes
+        if scenario == 'emergency':
+            result['emergency_reached_list'] = (emergency_at >= 0).tolist()
     return result
 
 

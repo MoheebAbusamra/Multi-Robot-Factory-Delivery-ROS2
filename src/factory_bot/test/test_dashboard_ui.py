@@ -43,7 +43,8 @@ def test_rebrand_and_existing_dispatch_camera_queue_are_preserved(window):
 
 
 @pytest.mark.parametrize('mode', ['pid', 'double_dqn', 'ppo', 'pso', 'double_dqn_c', 'ppo_c', 'pso_c',
-                                  'double_dqn_rust', 'ppo_rust', 'pso_rust', 'gap', 'hybrid_ppo_c'])
+                                  'double_dqn_rust', 'ppo_rust', 'pso_rust', 'gap', 'hybrid_ppo_c',
+                                  'double_dqn_tuned', 'ppo_c_tuned', 'double_dqn_rust_tuned', 'hybrid_ppo_rust_tuned'])
 def test_settings_dialog_sends_parameters_and_does_not_replace_active_routes(window, mode):
     app,w,bridge=window;checked=[]
     def choose():

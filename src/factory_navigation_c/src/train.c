@@ -31,10 +31,24 @@ static void reset_all(const NavArenas *arenas, NavEpisode *episodes, float *stat
 
 int nav_train_double_dqn(const NavArenas *arenas, long steps, uint64_t seed, float *q_weights)
 {
+    return nav_train_double_dqn_tuned(arenas, steps, seed, 3e-4, .7, 1000, q_weights, NULL);
+}
+
+/* Double DQN with the three settings tuned by PSO exposed: Adam learning rate, the share of training
+ * over which epsilon falls from 1 to 0.05, and the target-network update interval in transitions.
+ * nav_train_double_dqn passes the course defaults (3e-4, 0.7, 1000). curve: as for PPO, two numbers
+ * per 2048 transitions (success share and mean return of the episodes that ended in them). */
+int nav_train_double_dqn_tuned(const NavArenas *arenas, long steps, uint64_t seed, double rate,
+                               double exploration_fraction, int target_interval, float *q_weights, double *curve)
+{
     const long capacity = 200000;
-    const int batch = 64, gradient_steps = N / 4, learning_starts = 5000, target_calls = 1000 / N;
-    const double gamma = .99, rate = 3e-4, adam_eps = 1e-8, max_norm = 10.0;
+    const int batch = 64, gradient_steps = N / 4, learning_starts = 5000;
+    const int target_calls = target_interval / N > 0 ? target_interval / N : 1;
+    const double gamma = .99, adam_eps = 1e-8, max_norm = 10.0;
     const long iterations = (steps + N - 1) / N;
+    const long chunk = 2048 / N;                     /* iterations per curve row */
+    double episode_return[N] = {0}, return_sum = 0.0;
+    int ended = 0, reached = 0;
     const int count = nav_parameter_count(A);
     NavRandom random, env_random;
     nav_random_seed(&random, seed);
@@ -66,7 +80,7 @@ int nav_train_double_dqn(const NavArenas *arenas, long steps, uint64_t seed, flo
     long stored = 0, timesteps = 0;
     for (long step = 0; step < iterations; ++step) {
         double progress = (double)timesteps / (double)steps;          /* 1 - progress_remaining */
-        double epsilon = progress < .7 ? 1.0 + (.05 - 1.0) * progress / .7 : .05;
+        double epsilon = progress < exploration_fraction ? 1.0 + (.05 - 1.0) * progress / exploration_fraction : .05;
         for (int i = 0; i < N; ++i) {
             float *state = states + i * NAV_INPUTS, q[A];
             int action;
@@ -86,10 +100,24 @@ int nav_train_double_dqn(const NavArenas *arenas, long steps, uint64_t seed, flo
             rewards[slot] = (float)reward;
             terminal[slot] = (unsigned char)outcome.terminated;      /* timeouts bootstrap */
             stored += 1;
-            if (outcome.terminated || outcome.truncated) nav_episode_reset(arenas, &episodes[i], &env_random);
+            episode_return[i] += reward;
+            if (outcome.terminated || outcome.truncated) {
+                ++ended;
+                reached += outcome.reached != 0;
+                return_sum += episode_return[i];
+                episode_return[i] = 0.0;
+                nav_episode_reset(arenas, &episodes[i], &env_random);
+            }
             nav_observation(arenas, &episodes[i], state);
         }
         timesteps += N;
+        if (curve && ((step + 1) % chunk == 0 || step + 1 == iterations)) {
+            long row = step / chunk;
+            curve[2 * row] = ended ? (double)reached / ended : NAN;
+            curve[2 * row + 1] = ended ? return_sum / ended : NAN;
+            ended = reached = 0;
+            return_sum = 0.0;
+        }
         if (timesteps > learning_starts) {
             long available = stored < capacity ? stored : capacity;
             for (int g = 0; g < gradient_steps; ++g) {
@@ -141,9 +169,21 @@ static double gaussian_log_prob(const double *a, const float *mean, const float 
 int nav_train_ppo(const NavArenas *arenas, long steps, uint64_t seed, float *actor_weights, float *log_std_out,
                   float *critic_weights)
 {
+    return nav_train_ppo_tuned(arenas, steps, seed, 3e-4, .2, .005, actor_weights, log_std_out, critic_weights,
+                               NULL);
+}
+
+/* PPO with the three settings tuned by PSO exposed: Adam learning rate, clip range and entropy
+ * coefficient. nav_train_ppo passes the course defaults (3e-4, 0.2, 0.005). If curve is not NULL it
+ * receives two numbers per rollout of 2048 transitions: the share of the episodes ending in that
+ * rollout that reached the goal, and their mean undiscounted return (NaN when none ended). */
+int nav_train_ppo_tuned(const NavArenas *arenas, long steps, uint64_t seed, double rate, double clip,
+                        double entropy_coef, float *actor_weights, float *log_std_out, float *critic_weights,
+                        double *curve)
+{
     const int horizon = 2048 / N, epochs = 10, minibatch = 256;
-    const double gamma = .99, lam = .95, clip = .2, entropy_coef = .005, value_coef = .5;
-    const double max_norm = .5, rate = 3e-4, adam_eps = 1e-5;
+    const double gamma = .99, lam = .95, value_coef = .5;
+    const double max_norm = .5, adam_eps = 1e-5;
     const int size = horizon * N;
     const long rollouts = (steps + size - 1) / size;
     const int actor_count = nav_parameter_count(2), critic_count = nav_parameter_count(1);
@@ -179,8 +219,11 @@ int nav_train_ppo(const NavArenas *arenas, long steps, uint64_t seed, float *act
 
     NavEpisode episodes[N];
     float states[N * NAV_INPUTS];
+    double episode_return[N] = {0};
     reset_all(arenas, episodes, states, &env_random);
     for (long rollout = 0; rollout < rollouts; ++rollout) {
+        int ended = 0, reached = 0;
+        double return_sum = 0.0;
         for (int t = 0; t < horizon; ++t)
             for (int i = 0; i < N; ++i) {
                 int n = t * N + i;
@@ -191,6 +234,13 @@ int nav_train_ppo(const NavArenas *arenas, long steps, uint64_t seed, float *act
                 for (int k = 0; k < 2; ++k) a[k] = mean[k] + exp(log_std[k]) * nav_normal(&random);
                 NavOutcome outcome;
                 double reward = nav_step(arenas, &episodes[i], a[0], a[1], &outcome);   /* clipped inside */
+                episode_return[i] += reward;
+                if (outcome.terminated || outcome.truncated) {
+                    ++ended;
+                    reached += outcome.reached != 0;
+                    return_sum += episode_return[i];
+                    episode_return[i] = 0.0;
+                }
                 memcpy(obs + n * NAV_INPUTS, state, sizeof(float) * NAV_INPUTS);
                 nav_observation(arenas, &episodes[i], state);
                 if (outcome.truncated) {                     /* timeout: bootstrap its value */
@@ -209,6 +259,10 @@ int nav_train_ppo(const NavArenas *arenas, long steps, uint64_t seed, float *act
                     nav_observation(arenas, &episodes[i], state);
                 }
             }
+        if (curve) {
+            curve[2 * rollout] = ended ? (double)reached / ended : NAN;
+            curve[2 * rollout + 1] = ended ? return_sum / ended : NAN;
+        }
         for (int i = 0; i < N; ++i) {                          /* generalized advantage estimation */
             float last;
             nav_forward_one(&critic_view, states + i * NAV_INPUTS, &last, NULL);

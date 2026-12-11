@@ -158,3 +158,43 @@ pub unsafe extern "C" fn nav_train_ppo(arenas: *const NavArenas, steps: c_long, 
     slice::from_raw_parts_mut(critic_weights, critic.len()).copy_from_slice(&critic);
     0
 }
+
+/// `curve` as an optional slice of `rows` rows of two doubles (None when the pointer is null).
+unsafe fn curve_slice<'a>(curve: *mut f64, rows: usize) -> Option<&'a mut [f64]> {
+    if curve.is_null() {
+        None
+    } else {
+        Some(slice::from_raw_parts_mut(curve, 2 * rows))
+    }
+}
+
+/// # Safety
+/// `arenas` must be valid, `q_weights` must have room for nav_parameter_count(6) floats and `curve`
+/// must be null or have room for 2 * ceil(ceil(steps / 16) / 128) doubles.
+#[no_mangle]
+pub unsafe extern "C" fn nav_train_double_dqn_tuned(arenas: *const NavArenas, steps: c_long, seed: u64, rate: f64,
+                                                    exploration_fraction: f64, target_interval: c_int,
+                                                    q_weights: *mut f32, curve: *mut f64) -> c_int {
+    let steps = steps as usize;
+    let curve = curve_slice(curve, train::double_dqn_curve_rows(steps));
+    let q = train::double_dqn_tuned(&*arenas, steps, seed, rate, exploration_fraction, target_interval, curve);
+    slice::from_raw_parts_mut(q_weights, q.len()).copy_from_slice(&q);
+    0
+}
+
+/// # Safety
+/// `arenas` must be valid; the buffers must have room for nav_parameter_count(2), 2 and
+/// nav_parameter_count(1) floats, and `curve` must be null or have room for 2 * ceil(steps / 2048)
+/// doubles.
+#[no_mangle]
+pub unsafe extern "C" fn nav_train_ppo_tuned(arenas: *const NavArenas, steps: c_long, seed: u64, rate: f64,
+                                             clip: f64, entropy_coef: f64, actor_weights: *mut f32,
+                                             log_std: *mut f32, critic_weights: *mut f32, curve: *mut f64) -> c_int {
+    let steps = steps as usize;
+    let curve = curve_slice(curve, train::ppo_curve_rows(steps));
+    let (actor, std, critic) = train::ppo_tuned(&*arenas, steps, seed, rate, clip, entropy_coef, curve);
+    slice::from_raw_parts_mut(actor_weights, actor.len()).copy_from_slice(&actor);
+    slice::from_raw_parts_mut(log_std, 2).copy_from_slice(&std);
+    slice::from_raw_parts_mut(critic_weights, critic.len()).copy_from_slice(&critic);
+    0
+}

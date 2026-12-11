@@ -277,10 +277,49 @@ class ParticleSwarmRust(ParticleSwarmC):
     backend = 'rust'
 
 
+# ------------------------------------------------------------------ PSO-tuned settings
+# The two RL algorithms trained again with the settings the particle swarm tuned (tune_navigation):
+# Double DQN's learning rate, exploration fraction and target update interval, PPO's learning rate,
+# clip range and entropy coefficient. Same seed (31), budget and arenas as the untuned models.
+
+class DoubleDqnTuned(LearnedPolicy):
+    """SB3 Double DQN trained with the PSO-tuned settings."""
+    algorithm, checkpoint = 'double_dqn', 'double_dqn_tuned.zip'
+
+
+class PpoTuned(LearnedPolicy):
+    """SB3 PPO trained with the PSO-tuned settings."""
+    algorithm, checkpoint = 'ppo', 'ppo_tuned.zip'
+
+
+class DoubleDqnCTuned(DoubleDqnC):
+    """Double DQN trained in C with the PSO-tuned settings."""
+    checkpoint = 'double_dqn_c_tuned.npz'
+
+
+class PpoCTuned(DoubleDqnC):
+    """PPO trained in C with the PSO-tuned settings."""
+    checkpoint = 'ppo_c_tuned.npz'
+
+
+class DoubleDqnRustTuned(DoubleDqnC):
+    """Double DQN trained in Rust with the PSO-tuned settings."""
+    checkpoint, backend = 'double_dqn_rust_tuned.npz', 'rust'
+
+
+class PpoRustTuned(DoubleDqnC):
+    """PPO trained in Rust with the PSO-tuned settings."""
+    checkpoint, backend = 'ppo_rust_tuned.npz', 'rust'
+
+
 POLICIES = {'double_dqn': DoubleDqn, 'pso': ParticleSwarm, 'ppo': Ppo,
             'double_dqn_c': DoubleDqnC, 'ppo_c': PpoC, 'pso_c': ParticleSwarmC,
             'double_dqn_rust': DoubleDqnRust, 'ppo_rust': PpoRust, 'pso_rust': ParticleSwarmRust}
-LEARNED_MODES = tuple(POLICIES)              # the three algorithms in Python, C and Rust
+TUNED_MODES = ('double_dqn_tuned', 'ppo_tuned', 'double_dqn_c_tuned', 'ppo_c_tuned', 'double_dqn_rust_tuned',
+               'ppo_rust_tuned')
+POLICIES.update(zip(TUNED_MODES, (DoubleDqnTuned, PpoTuned, DoubleDqnCTuned, PpoCTuned, DoubleDqnRustTuned,
+                                  PpoRustTuned)))
+LEARNED_MODES = tuple(POLICIES)    # the three algorithms in Python, C and Rust; the two RL ones also tuned
 
 
 class HybridPolicy:

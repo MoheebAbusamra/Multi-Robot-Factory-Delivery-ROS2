@@ -108,6 +108,15 @@ class HybridSwitch:
         self.last_learned = np.zeros(n, dtype=bool)
         self.last_handover = np.zeros(n, dtype=bool)
 
+    def new_goal(self, rows):
+        """The robots in the boolean mask `rows` got a new goal mid-episode (scenario S3): their
+        stall history, committed hand-over and hand-over budget start again, as reset() does for
+        one robot in the navigator."""
+        rows = np.asarray(rows, dtype=bool)
+        self.count[rows] = 0
+        self.remaining[rows] = 0
+        self.handovers[rows] = 0
+
     def stalled(self):
         """Moved less than stall_displacement over the last stall_window positions."""
         rows = np.arange(self.rows)

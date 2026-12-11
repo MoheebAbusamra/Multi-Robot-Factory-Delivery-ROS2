@@ -1,0 +1,29 @@
+run,leg,mode_set,controller_used,from,to,result,seconds,goal_error_m,reason
+2026-12-11T13:01:25,0,pure_pursuit,pure_pursuit,HOME_1,TOOL_CRIB,ARRIVED,29.1,0.131,
+2026-12-11T13:01:25,1,double_dqn,double_dqn,TOOL_CRIB,STORES,ARRIVED,24.1,0.113,
+2026-12-11T13:01:25,2,double_dqn_c,,STORES,TOOL_CRIB,ICP_LOST,,,"localization lost or its scans stopped (VM issue): simulator restarted, leg repeated"
+2026-12-11T13:01:25,0r1,pure_pursuit,pure_pursuit,HOME_1,TOOL_CRIB,ARRIVED,28.9,0.125,
+2026-12-11T13:01:25,2,double_dqn_c,double_dqn_c,TOOL_CRIB,STORES,ARRIVED,28.0,0.105,
+2026-12-11T13:01:25,3,double_dqn_rust,,STORES,TOOL_CRIB,SKIPPED,,,parameter could not be set
+2026-12-11T13:01:25,4,double_dqn_tuned,,TOOL_CRIB,STORES,SKIPPED,,,parameter could not be set
+2026-12-11T13:01:25,5,double_dqn_c_tuned,,STORES,TOOL_CRIB,SKIPPED,,,parameter could not be set
+2026-12-11T13:01:25,6,double_dqn_rust_tuned,,TOOL_CRIB,STORES,SKIPPED,,,parameter could not be set
+2026-12-11T13:01:25,7,ppo,,STORES,TOOL_CRIB,SKIPPED,,,parameter could not be set
+2026-12-11T13:01:25,8,ppo_c,,TOOL_CRIB,STORES,SKIPPED,,,parameter could not be set
+2026-12-11T13:01:25,9,ppo_rust,,STORES,TOOL_CRIB,SKIPPED,,,parameter could not be set
+2026-12-11T13:01:25,10,ppo_tuned,,TOOL_CRIB,STORES,SKIPPED,,,parameter could not be set
+2026-12-11T13:01:25,11,ppo_c_tuned,,STORES,TOOL_CRIB,SKIPPED,,,parameter could not be set
+2026-12-11T13:01:25,12,ppo_rust_tuned,,TOOL_CRIB,STORES,SKIPPED,,,parameter could not be set
+2026-12-11T14:52:20,0,pure_pursuit,pure_pursuit,HOME_1,TOOL_CRIB,ARRIVED,28.9,0.127,
+2026-12-11T14:52:20,1,double_dqn,double_dqn,TOOL_CRIB,STORES,ARRIVED,24.1,0.108,
+2026-12-11T14:52:20,2,double_dqn_c,double_dqn_c,STORES,TOOL_CRIB,FAILED,48.9,1.854,blocked too long
+2026-12-11T14:52:20,3,double_dqn_rust,double_dqn_rust,TOOL_CRIB,STORES,ARRIVED,23.7,0.1,
+2026-12-11T14:52:20,4,double_dqn_tuned,double_dqn_tuned,STORES,TOOL_CRIB,ARRIVED,30.7,0.086,
+2026-12-11T14:52:20,5,double_dqn_c_tuned,double_dqn_c_tuned,TOOL_CRIB,STORES,ARRIVED,25.6,0.105,
+2026-12-11T14:52:20,6,double_dqn_rust_tuned,double_dqn_rust_tuned,STORES,TOOL_CRIB,ARRIVED,29.2,0.074,
+2026-12-11T14:52:20,7,ppo,ppo,TOOL_CRIB,STORES,ARRIVED,28.9,0.11,
+2026-12-11T14:52:20,8,ppo_c,ppo_c,STORES,TOOL_CRIB,ARRIVED,29.0,0.116,
+2026-12-11T14:52:20,9,ppo_rust,ppo_rust,TOOL_CRIB,STORES,ARRIVED,29.8,0.083,
+2026-12-11T14:52:20,10,ppo_tuned,ppo_tuned,STORES,TOOL_CRIB,ARRIVED,28.7,0.082,
+2026-12-11T14:52:20,11,ppo_c_tuned,ppo_c_tuned,TOOL_CRIB,STORES,ARRIVED,27.5,0.104,
+2026-12-11T14:52:20,12,ppo_rust_tuned,ppo_rust_tuned,STORES,TOOL_CRIB,ARRIVED,28.7,0.113,

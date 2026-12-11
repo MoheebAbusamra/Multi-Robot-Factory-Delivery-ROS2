@@ -1,6 +1,7 @@
 """call_emergency: raise an emergency at a station - a robot brings the emergency kit there NOW.
   ros2 run factory_bot call_emergency ASSEMBLY_A
   ros2 run factory_bot call_emergency QC_LAB --kit STORES
+  ros2 run factory_bot call_emergency ASSEMBLY_A --controller ppo   # driven by PPO (planner-free)
 """
 import argparse
 import json
@@ -14,6 +15,8 @@ def main():
     ap = argparse.ArgumentParser(description="Raise an emergency call")
     ap.add_argument("station", help="where the emergency is, e.g. ASSEMBLY_A")
     ap.add_argument("--kit", default=None, help="where to fetch the kit (default: the fleet manager's emergency_kit)")
+    ap.add_argument("--controller", default=None,
+                    help="navigation mode for this emergency, e.g. pid, ppo, double_dqn_c (default: the fleet's)")
     a, ros_args = ap.parse_known_args()
     rclpy.init(args=ros_args)
     node = rclpy.create_node("call_emergency")
@@ -26,6 +29,8 @@ def main():
     request = {"station": a.station}
     if a.kit:
         request["kit"] = a.kit
+    if a.controller:
+        request["controller"] = a.controller
     pub.publish(String(data=json.dumps(request)))
     print(f"EMERGENCY sent: {request}")
     time.sleep(0.5)

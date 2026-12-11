@@ -41,10 +41,17 @@ NAMES = {"pid": "PID", "pure_pursuit": "Pure Pursuit", "double_dqn": "Double DQN
          "double_dqn_c": "Double DQN (C)", "ppo_c": "PPO (C)", "pso_c": "PSO (C)",
          "double_dqn_rust": "Double DQN (Rust)", "ppo_rust": "PPO (Rust)", "pso_rust": "PSO (Rust)",
          "gap": "Gap following"}
+# the RL policies trained with the PSO-tuned settings (not in the default run; --controllers ppo_c_tuned ...)
+TUNED = ("double_dqn_tuned", "ppo_tuned", "double_dqn_c_tuned", "ppo_c_tuned", "double_dqn_rust_tuned",
+         "ppo_rust_tuned")
+for _mode in TUNED:
+    _untuned = _mode.removesuffix("_tuned")
+    COLOURS[_mode] = tuple(min(255, int(c * .7 + 80)) for c in COLOURS[_untuned])
+    NAMES[_mode] = NAMES[_untuned] + ", tuned"
 # Lab 9 modes: gap following alone and gap following + each policy (not in the default run; select
 # them with --controllers, e.g. --controllers gap hybrid_ppo)
-LAB9 = ("gap",) + tuple(f"hybrid_{mode}" for mode in CONTROLLERS[2:])
-for _mode in CONTROLLERS[2:]:
+LAB9 = ("gap",) + tuple(f"hybrid_{mode}" for mode in CONTROLLERS[2:] + TUNED)
+for _mode in CONTROLLERS[2:] + TUNED:
     COLOURS[f"hybrid_{_mode}"] = tuple(int(c * .6) for c in COLOURS[_mode])
     NAMES[f"hybrid_{_mode}"] = f"Gap + {NAMES[_mode]}"
 RAY_STEPS = np.arange(0.025, env.LIDAR_MAX, 0.025)
@@ -245,7 +252,7 @@ def main():
     ap.add_argument("--map", default=os.path.join(share, "maps", "factory_map.yaml"))
     ap.add_argument("--noise", type=float, default=0.02, help="pose noise in m (ICP is ~0.02-0.05)")
     ap.add_argument("--example", nargs=2, default=["STORES", "ASSEMBLY_B"], metavar=("FROM", "TO"))
-    ap.add_argument("--controllers", nargs="+", choices=CONTROLLERS + LAB9, default=list(CONTROLLERS))
+    ap.add_argument("--controllers", nargs="+", choices=CONTROLLERS + TUNED + LAB9, default=list(CONTROLLERS))
     ap.add_argument("--out", default=os.path.expanduser("~/factory_ws/results"))
     a = ap.parse_args()
     controllers = tuple(a.controllers)

@@ -8,6 +8,8 @@ validation 500-509 while choosing settings, test 1000-1009 once they are frozen.
 
   ros2 run factory_bot train_navigation --algorithm ppo --output /tmp/ppo.zip
   ros2 run factory_bot train_navigation --algorithm double_dqn --backend c --output /tmp/dqn_c.npz
+  ros2 run factory_bot train_navigation --algorithm ppo --backend rust --output /tmp/ppo_rust_tuned.npz \
+      --tuned ~/factory_ws/results/tuning/tuning.json        # the PSO-tuned settings (tune_navigation)
 """
 import argparse
 from pathlib import Path
@@ -55,30 +57,41 @@ class DoubleDQN(DQN):
         self.logger.record("train/loss", np.mean(losses))
 
 
-def build(algorithm, env, seed):
-    """The SB3 model for 'double_dqn' or 'ppo': two hidden layers of 64 units, course settings."""
+def build(algorithm, env, seed, settings=None):
+    """The SB3 model for 'double_dqn' or 'ppo': two hidden layers of 64 units, course settings.
+    settings: optional overrides of the settings tuned by PSO (native_navigation.DEFAULTS; for
+    Double DQN learning_rate, exploration_fraction, target_update_interval; for PPO learning_rate,
+    clip_range, ent_coef), the same names and meanings as in the C and Rust learners."""
+    from factory_bot.native_navigation import DEFAULTS
+
+    if algorithm not in DEFAULTS:
+        raise ValueError(f'unknown algorithm {algorithm!r}')
+    if set(settings or {}) - set(DEFAULTS[algorithm]):
+        raise ValueError(f'unknown {algorithm} settings {sorted(set(settings) - set(DEFAULTS[algorithm]))}')
+    tuned = {**DEFAULTS[algorithm], **(settings or {})}
     common = dict(gamma=.99, seed=seed, device='cpu', verbose=0)
     if algorithm == 'double_dqn':
         # Course Lab 7: Adam 3e-4, batch 64, Huber loss, epsilon 1 -> 0.05 over 70 % of training,
         # 16 sampled transitions per collected one (64 every 4 steps), target copied every 1000 steps.
-        return DoubleDQN('MlpPolicy', env, learning_rate=3e-4, buffer_size=200_000, learning_starts=5_000,
-                         batch_size=64, train_freq=1, gradient_steps=ENVS // 4, target_update_interval=1_000,
-                         exploration_fraction=.7, exploration_initial_eps=1., exploration_final_eps=.05,
-                         policy_kwargs=dict(net_arch=[64, 64]), **common)
-    if algorithm == 'ppo':
-        # Course Lab 8 (teaching/train_policy.py): 2048-transition rollouts, minibatch 256, GAE 0.95,
-        # clip 0.2, entropy 0.005, Adam 3e-4, 10 epochs (SB3's default).
-        return PPO('MlpPolicy', env, learning_rate=3e-4, n_steps=2048 // ENVS, batch_size=256, n_epochs=10,
-                   gae_lambda=.95, clip_range=.2, ent_coef=.005, policy_kwargs=dict(net_arch=[64, 64]), **common)
-    raise ValueError(f'unknown algorithm {algorithm!r}')
+        return DoubleDQN('MlpPolicy', env, learning_rate=tuned['learning_rate'], buffer_size=200_000,
+                         learning_starts=5_000, batch_size=64, train_freq=1, gradient_steps=ENVS // 4,
+                         target_update_interval=int(tuned['target_update_interval']),
+                         exploration_fraction=tuned['exploration_fraction'], exploration_initial_eps=1.,
+                         exploration_final_eps=.05, policy_kwargs=dict(net_arch=[64, 64]), **common)
+    # Course Lab 8 (teaching/train_policy.py): 2048-transition rollouts, minibatch 256, GAE 0.95,
+    # clip 0.2, entropy 0.005, Adam 3e-4, 10 epochs (SB3's default).
+    return PPO('MlpPolicy', env, learning_rate=tuned['learning_rate'], n_steps=2048 // ENVS, batch_size=256,
+               n_epochs=10, gae_lambda=.95, clip_range=tuned['clip_range'], ent_coef=tuned['ent_coef'],
+               policy_kwargs=dict(net_arch=[64, 64]), **common)
 
 
-def train(algorithm, steps, seed):
-    """Train on ENVS parallel training-arena episodes for `steps` transitions."""
+def train(algorithm, steps, seed, scenario='mixed', settings=None):
+    """Train on ENVS parallel training-arena episodes for `steps` transitions, in the training
+    grammar ('mixed') or one of the scenarios of docs/rl-scenarios.md; settings as for build()."""
     th.set_num_threads(1)
     env = make_vec_env(make_env_class(), n_envs=ENVS, seed=seed + 1,
-                       env_kwargs=dict(discrete=algorithm == 'double_dqn'))
-    model = build(algorithm, env, seed)
+                       env_kwargs=dict(discrete=algorithm == 'double_dqn', scenario=scenario))
+    model = build(algorithm, env, seed, settings)
     model.learn(total_timesteps=steps)
     return model
 
@@ -97,16 +110,32 @@ def main():
     parser.add_argument('--steps', type=int, default=STEPS, help='training transitions')
     parser.add_argument('--seed', type=int, default=31)
     parser.add_argument('--test', action='store_true', help='also score the final test layouts 1000-1009')
+    parser.add_argument('--tuned', type=Path, metavar='TUNING_JSON',
+                        help="train with the best settings of a tune_navigation run (its tuning.json)")
+    parser.add_argument('--scenario', choices=arenas.SCENARIOS, default='mixed',
+                        help='training arenas: the mixed grammar (default) or one scenario of docs/rl-scenarios.md; '
+                             'emergency (goal switches) is Python-only')
     args = parser.parse_args()
     if args.steps < 10_000:
         parser.error('at least 10000 steps are required')
+    settings = None
+    if args.tuned:
+        import json
+
+        tuning = json.loads(args.tuned.read_text())
+        if tuning.get('algorithm', 'ppo') != args.algorithm:
+            parser.error(f"{args.tuned} tunes {tuning.get('algorithm', 'ppo')}, not {args.algorithm}")
+        settings = tuning['best']
+        print('tuned settings', settings)
     if args.backend in ('c', 'rust'):
+        if args.scenario == 'emergency':
+            parser.error('the C and Rust simulators have no goal switches; use --backend sb3 for emergency')
         from factory_bot.native_navigation import train as train_native
 
-        model, seconds = train_native(args.algorithm, args.steps, args.seed, args.backend)
+        model, seconds = train_native(args.algorithm, args.steps, args.seed, args.backend, args.scenario, settings)
         print(f'trained in {args.backend} in {seconds:.1f} s')
     else:
-        model = train(args.algorithm, args.steps, args.seed)
+        model = train(args.algorithm, args.steps, args.seed, args.scenario, settings)
     model.save(args.output)
     print('validation', {k: v for k, v in score(model).items()})
     if args.test:

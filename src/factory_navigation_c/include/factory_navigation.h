@@ -80,5 +80,15 @@ void nav_pso(NavRandom *random, const float *observation, double *action);
 int nav_train_double_dqn(const NavArenas *arenas, long steps, uint64_t seed, float *q_weights);
 int nav_train_ppo(const NavArenas *arenas, long steps, uint64_t seed, float *actor_weights, float *log_std,
                   float *critic_weights);
+/* nav_train_double_dqn with its Adam learning rate, exploration fraction (epsilon 1 -> 0.05) and
+ * target-network update interval (transitions) given; curve as for nav_train_ppo_tuned. */
+int nav_train_double_dqn_tuned(const NavArenas *arenas, long steps, uint64_t seed, double rate,
+                               double exploration_fraction, int target_interval, float *q_weights, double *curve);
+/* nav_train_ppo with its Adam learning rate, clip range and entropy coefficient given.
+ * curve (or NULL): 2 doubles per rollout of 2048 transitions, the success share and mean return of
+ * the episodes that ended in it. */
+int nav_train_ppo_tuned(const NavArenas *arenas, long steps, uint64_t seed, double rate, double clip,
+                        double entropy_coef, float *actor_weights, float *log_std, float *critic_weights,
+                        double *curve);
 
 #endif

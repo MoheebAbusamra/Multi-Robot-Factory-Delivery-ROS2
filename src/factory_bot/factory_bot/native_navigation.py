@@ -72,6 +72,11 @@ def library(backend='c'):
         'nav_train_double_dqn': (ct.c_int, [arena_p, ct.c_long, ct.c_uint64, FLOATS]),
         'nav_train_ppo': (ct.c_int, [arena_p, ct.c_long, ct.c_uint64, FLOATS, FLOATS, FLOATS]),
     }
+    tuned = {'nav_train_ppo_tuned': (ct.c_int, [arena_p, ct.c_long, ct.c_uint64] + [ct.c_double] * 3
+                                     + [FLOATS] * 3 + [DOUBLES]),
+             'nav_train_double_dqn_tuned': (ct.c_int, [arena_p, ct.c_long, ct.c_uint64, ct.c_double, ct.c_double,
+                                                       ct.c_int, FLOATS, DOUBLES])}
+    signatures.update({name: sig for name, sig in tuned.items() if hasattr(lib, name)})
     for name, (result, args) in signatures.items():
         fn = getattr(lib, name)
         fn.restype = result
@@ -79,11 +84,18 @@ def library(backend='c'):
     return lib
 
 
+# The settings PSO tunes (tune_navigation), with the course defaults; the names are Stable-Baselines3's, so
+# the same dict trains the Python, C and Rust learners.
+PPO_DEFAULTS = dict(learning_rate=3e-4, clip_range=0.2, ent_coef=0.005)
+DQN_DEFAULTS = dict(learning_rate=3e-4, exploration_fraction=0.7, target_update_interval=1000)
+DEFAULTS = {'ppo': PPO_DEFAULTS, 'double_dqn': DQN_DEFAULTS}
+
+
 class ArenaData:
     """Packed arenas as a C struct; keeps the NumPy arrays alive."""
 
-    def __init__(self, seeds):
-        packed = arenas.packed(tuple(seeds))
+    def __init__(self, seeds, scenario='mixed'):
+        packed = arenas.packed(tuple(seeds), scenario)
         self.arrays = {k: np.ascontiguousarray(v, dtype=np.int32 if v.dtype.kind == 'i' else np.float64)
                        for k, v in packed.items() if k not in ('seeds', 'size')}
         a = self.arrays
@@ -93,9 +105,9 @@ class ArenaData:
                              a['mover_count'].ctypes.data_as(INTS), a['pairs'].ctypes.data_as(DOUBLES))
 
 
-@lru_cache(maxsize=4)
-def arena_data(seeds):
-    return ArenaData(seeds)
+@lru_cache(maxsize=8)
+def arena_data(seeds, scenario='mixed'):
+    return ArenaData(seeds, scenario)
 
 
 def shapes(outputs):
@@ -217,24 +229,51 @@ def episode_step(seeds, arena, pose, goal, velocity, phases, steps, action, back
     return before, after, reward, flags, state
 
 
-def train(algorithm, steps, seed, backend='c'):
-    """Train 'double_dqn' or 'ppo' in C or Rust on the training arenas. Returns
-    (NativeNetwork, seconds)."""
-    lib, data = library(backend), arena_data(arenas.TRAIN_SEEDS)
+def train(algorithm, steps, seed, backend='c', scenario='mixed', settings=None):
+    """Train 'double_dqn' or 'ppo' in C or Rust on the training arenas ('mixed' grammar, or the
+    'static' / 'dynamic' scenario arenas). Returns (NativeNetwork, seconds). The native simulators
+    have no goal switches, so 'emergency' training is Python-only. settings: optional dict overriding
+    DEFAULTS[algorithm] (PPO: learning_rate, clip_range, ent_coef; Double DQN: learning_rate,
+    exploration_fraction, target_update_interval); None trains with the defaults. With settings
+    given (even {}), the network also gets .curve: one row per 2048 transitions with the success
+    share and mean return of the episodes that ended in them."""
+    if scenario == 'emergency':
+        raise ValueError('the native simulators have no S3 goal switches; train emergency in Python')
+    if algorithm not in DEFAULTS:
+        raise ValueError(f'unknown algorithm {algorithm!r}')
+    if settings is not None and set(settings) - set(DEFAULTS[algorithm]):
+        raise ValueError(f'unknown {algorithm} settings {sorted(set(settings) - set(DEFAULTS[algorithm]))}')
+    lib, data = library(backend), arena_data(arenas.TRAIN_SEEDS, scenario)
+    if settings is not None and not hasattr(lib, f'nav_train_{algorithm}_tuned'):
+        raise ValueError(f'the {backend} library has no tuned {algorithm} learner')
+    s = {**DEFAULTS[algorithm], **(settings or {})}
     start = time.perf_counter()
+    curve = None
     if algorithm == 'double_dqn':
         q = np.empty(lib.nav_parameter_count(len(DQN_ACTIONS)), dtype=np.float32)
-        status = lib.nav_train_double_dqn(ct.byref(data.struct), steps, seed, q.ctypes.data_as(FLOATS))
+        if settings is None:
+            status = lib.nav_train_double_dqn(ct.byref(data.struct), steps, seed, q.ctypes.data_as(FLOATS))
+        else:
+            curve = np.full((-(-(-(-steps // 16)) // 128), 2), np.nan)
+            status = lib.nav_train_double_dqn_tuned(ct.byref(data.struct), steps, seed, float(s['learning_rate']),
+                                                    float(s['exploration_fraction']),
+                                                    int(s['target_update_interval']), q.ctypes.data_as(FLOATS),
+                                                    curve.ctypes.data_as(DOUBLES))
         network = NativeNetwork(unpack(q, len(DQN_ACTIONS)), RELU, 'double_dqn', backend=backend)
-    elif algorithm == 'ppo':
+    else:
         actor = np.empty(lib.nav_parameter_count(2), dtype=np.float32)
         log_std = np.empty(2, dtype=np.float32)
         critic = np.empty(lib.nav_parameter_count(1), dtype=np.float32)
-        status = lib.nav_train_ppo(ct.byref(data.struct), steps, seed, actor.ctypes.data_as(FLOATS),
-                                   log_std.ctypes.data_as(FLOATS), critic.ctypes.data_as(FLOATS))
+        buffers = (actor.ctypes.data_as(FLOATS), log_std.ctypes.data_as(FLOATS), critic.ctypes.data_as(FLOATS))
+        if settings is None:
+            status = lib.nav_train_ppo(ct.byref(data.struct), steps, seed, *buffers)
+        else:
+            curve = np.full((-(-steps // 2048), 2), np.nan)
+            status = lib.nav_train_ppo_tuned(ct.byref(data.struct), steps, seed, float(s['learning_rate']),
+                                             float(s['clip_range']), float(s['ent_coef']), *buffers,
+                                             curve.ctypes.data_as(DOUBLES))
         network = NativeNetwork(unpack(actor, 2), TANH, 'ppo', log_std, unpack(critic, 1), backend)
-    else:
-        raise ValueError(f'unknown algorithm {algorithm!r}')
+    network.curve = curve
     if status != 0:
         raise MemoryError('The native navigation learner ran out of memory')
     return network, time.perf_counter() - start

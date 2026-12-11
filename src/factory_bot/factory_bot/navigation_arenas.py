@@ -57,6 +57,14 @@ class Grammar:
 
 GRAMMAR = Grammar()
 
+# The scenario comparison (docs/rl-scenarios.md) uses the same grammar with exactly two walkers per
+# arena. Walkers are drawn after the walls, racks, machines, zones and pillars, so every seed gives
+# the same hall as GRAMMAR; only the walkers and the start/goal pairs (kept clear of walking lines)
+# differ. 'mixed' is the training grammar; 'static' drops the walkers of the scenario arenas, so S1
+# and S2 share halls, pairs and headings; 'emergency' uses the 'dynamic' arenas.
+SCENARIOS = ('mixed', 'static', 'dynamic', 'emergency')
+SCENARIO_GRAMMAR = Grammar(movers=(2, 2))
+
 
 @dataclass
 class Arena:
@@ -289,9 +297,22 @@ def line_blocked(arena, pair):
     return any(point_segment_distance(c[0], c[1], *seg) < c[2] + ROBOT_RADIUS for c in arena.circles)
 
 
-@lru_cache(maxsize=8)
-def packed(seeds):
-    """Arenas for a tuple of seeds as padded NumPy arrays (see the module docstring)."""
+@lru_cache(maxsize=16)
+def packed(seeds, scenario='mixed'):
+    """Arenas for a tuple of seeds as padded NumPy arrays (see the module docstring), drawn from
+    the training grammar ('mixed', the default) or for one of the comparison's SCENARIOS."""
+    if scenario not in SCENARIOS:
+        raise ValueError(f'unknown scenario {scenario!r}')
+    if scenario == 'emergency':
+        return packed(seeds, 'dynamic')
+    if scenario == 'static':
+        out = {k: v.copy() for k, v in packed(seeds, 'dynamic').items()}
+        out['movers'][:] = 0.
+        out['mover_count'][:] = 0
+        for array in out.values():
+            array.setflags(write=False)
+        return out
+    grammar = GRAMMAR if scenario == 'mixed' else SCENARIO_GRAMMAR
     count = len(seeds)
     out = dict(segments=np.zeros((count, MAX_SEGMENTS, 4)), kinds=np.zeros((count, MAX_SEGMENTS), np.int32),
                segment_count=np.zeros(count, np.int32), circles=np.zeros((count, MAX_CIRCLES, 3)),
@@ -299,7 +320,7 @@ def packed(seeds):
                mover_count=np.zeros(count, np.int32), pairs=np.zeros((count, PAIRS, 4)),
                size=np.zeros((count, 2)), seeds=np.asarray(seeds, np.int64))
     for a, seed in enumerate(seeds):
-        arena = generate(seed)
+        arena = generate(seed, grammar)
         if len(arena.segments) > MAX_SEGMENTS or len(arena.circles) > MAX_CIRCLES:
             raise RuntimeError(f'arena {seed} exceeds the packed limits')
         out['segment_count'][a] = len(arena.segments)

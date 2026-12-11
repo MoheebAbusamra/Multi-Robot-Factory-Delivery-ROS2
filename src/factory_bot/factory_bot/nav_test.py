@@ -1,8 +1,13 @@
 """nav_test: sends one robot on a tour of stations, waits for each goal to finish, then prints a
-table and appends the results to ~/factory_ws/results/gazebo_nav.csv (one row per goal).
+table and appends the results to the csv parameter's file, by default ~/factory_ws/results/gazebo_nav.csv
+(one row per goal).
 Run it once per controller/algorithm to compare them on the REAL (Gazebo) robot:
   ros2 run factory_bot nav_test --ros-args -p use_sim_time:=true -p controller:=pid
   ros2 run factory_bot nav_test --ros-args -p use_sim_time:=true -p controller:=pure_pursuit
+  ros2 run factory_bot nav_test --ros-args -p use_sim_time:=true -p csv:=/tmp/my_tour.csv
+With send_controller:=false the goals name no controller, so the navigator's own controller parameter
+decides (switch it on the running navigator: ros2 param set /robot1/navigator controller ppo_c); the
+controller column then records the mode the navigator reported for that goal.
 """
 import csv
 import json
@@ -15,6 +20,7 @@ from std_msgs.msg import String
 COLUMNS = ["robot", "name", "algorithm", "controller", "result", "plan_ms", "expanded", "path_m", "travel_s",
            "driven_m", "goal_error_m", "heading_error_deg", "cross_track_mean_m", "cross_track_max_m",
                      "min_front_m", "blocked_count", "replans", "replan_ms", "reason"]
+DEFAULT_CSV = "~/factory_ws/results/gazebo_nav.csv"
 
 
 class NavTest(Node):
@@ -27,16 +33,21 @@ class NavTest(Node):
         # simulated seconds per goal: longer than the navigator's 240 s planner-free limit, so a leg
         # that runs out of time records the navigator's own result rather than the previous leg's
         self.declare_parameter("goal_timeout", 270.0)
+        self.declare_parameter("csv", DEFAULT_CSV)                    # rows are appended here
+        self.declare_parameter("send_controller", True)               # False: the navigator's own decides
         get = lambda n: self.get_parameter(n).value                  # noqa: E731
         self.robot, self.controller, self.algorithm = get("robot"), get("controller"), get("algorithm")
         self.tour, self.timeout = list(get("tour")), get("goal_timeout")
+        self.csv_path = os.path.expanduser(get("csv"))
+        self.send_controller = get("send_controller")
         self.status = None                    # latest status from the navigator
         self.next_goal, self.waiting_for, self.sent_at, self.seen_seq = 0, None, 0.0, 0
         self.rows, self.finished = [], False
         self.goal_pub = self.create_publisher(String, f"/{self.robot}/goto", 10)
         self.create_subscription(String, f"/{self.robot}/nav_status", self.on_status, 10)
         self.create_timer(0.5, self.tick)
-        self.get_logger().info(f"tour for {self.robot} with {self.algorithm} + {self.controller}: "
+        how = self.controller if self.send_controller else "the navigator's controller parameter"
+        self.get_logger().info(f"tour for {self.robot} with {self.algorithm} + {how}: "
                                + " -> ".join(self.tour))
 
     def on_status(self, msg):
@@ -59,16 +70,20 @@ class NavTest(Node):
             self.waiting_for = self.tour[self.next_goal]
             self.next_goal += 1
             self.sent_at = self.now()
-            self.goal_pub.publish(String(data=json.dumps({"goal": self.waiting_for, "algorithm": self.algorithm,
-                                                          "controller": self.controller})))
+            request = {"goal": self.waiting_for, "algorithm": self.algorithm}
+            if self.send_controller:
+                request["controller"] = self.controller
+            self.goal_pub.publish(String(data=json.dumps(request)))
             self.get_logger().info(f"goal {self.next_goal}/{len(self.tour)}: {self.waiting_for}")
             return
-        done = (goal.get("seq", 0) > self.seen_seq and goal.get("name") == self.waiting_for
-                and self.status["state"] in ("ARRIVED", "FAILED"))
+        started = goal.get("seq", 0) > self.seen_seq and goal.get("name") == self.waiting_for
+        done = started and self.status["state"] in ("ARRIVED", "FAILED")
         if done or self.now() - self.sent_at > self.timeout:
             row = {k: goal.get(k) for k in COLUMNS}
+            controller = (self.controller if self.send_controller          # else: as the navigator reported
+                          else goal.get("controller") if started else None)
             row.update(robot=self.robot, name=self.waiting_for, algorithm=goal.get("algorithm") or self.algorithm,
-                       controller=self.controller, result=self.status["state"] if done else "TIMEOUT")
+                       controller=controller, result=self.status["state"] if done else "TIMEOUT")
             self.rows.append(row)
             self.get_logger().info(f"  {row['result']}: {row['travel_s']} s, goal error {row['goal_error_m']} m, "
                                    f"cross-track mean {row['cross_track_mean_m']} m")
@@ -83,8 +98,8 @@ class NavTest(Node):
                   f"{r['goal_error_m'] or 0:9.3f} {r['heading_error_deg'] or 0:9.1f} "
                                    f"{r['cross_track_mean_m'] or 0:11.3f} {r['cross_track_max_m'] or 0:10.3f} {r['blocked_count'] or 0:8d} "
                   f"{r['replans'] or 0:8d}")
-        out = os.path.expanduser("~/factory_ws/results/gazebo_nav.csv")
-        os.makedirs(os.path.dirname(out), exist_ok=True)
+        out = self.csv_path
+        os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
         new = not os.path.exists(out)
         with open(out, "a", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=COLUMNS)

@@ -4,6 +4,7 @@ pyswarms), C (factory_navigation_c) and Rust (factory_navigation_rust).
   ros2 run factory_bot benchmark_navigation            # checks, decision timing, held-out scores
   ros2 run factory_bot benchmark_navigation --train    # also time every learner (training throughput)
   ros2 run factory_bot benchmark_navigation --hybrid   # only the Lab 9 experiment -> <out>/hybrid.json
+  ros2 run factory_bot benchmark_navigation --scenarios   # Double DQN vs PPO in S1-S3 -> <out>/scenarios.json
 
 It checks that the native simulators, networks and swarm cost reproduce the Python ones, times one
 decision of every mode, and scores every policy on the held-out arenas: validation layouts
@@ -12,6 +13,7 @@ Results are written to <out>/backends.json.
 """
 import argparse
 import json
+import math
 import os
 import statistics
 import time
@@ -170,17 +172,69 @@ def fmt(r):
     return f"{r['reached']}/{r['collisions'] + r['zone']}/{r['timeouts']}"
 
 
+SCENARIO_RUNS = ('static', 'dynamic', 'emergency')
+SCENARIO_MODES = ('double_dqn', 'double_dqn_c', 'double_dqn_rust', 'ppo', 'ppo_c', 'ppo_rust',
+                  'double_dqn_tuned', 'double_dqn_c_tuned', 'double_dqn_rust_tuned', 'ppo_tuned', 'ppo_c_tuned',
+                  'ppo_rust_tuned')
+
+
+def wilson(k, n, z=1.96):
+    """Wilson 95 % interval of the rate k / n."""
+    if n == 0:
+        return 0., 0.
+    p, zz = k / n, z * z
+    centre = (p + zz / (2 * n)) / (1 + zz / n)
+    half = z * math.sqrt(p * (1 - p) / n + zz / (4 * n * n)) / (1 + zz / n)
+    return max(0., centre - half), min(1., centre + half)
+
+
+def scenario_row(r):
+    """One printed line: success with its Wilson interval, collisions (walkers), timeouts, time,
+    walker encounters, and in S3 the emergencies reached and the response time."""
+    n = r['episodes']
+    lo, hi = wilson(r['reached'], n)
+    text = (f"{r['reached'] / n:6.1%} [{lo:5.1%}-{hi:5.1%}]  coll {(r['collisions'] + r['zone']) / n:6.1%} "
+            f"(walker {r['walker_collisions']:3d})  t/o {r['timeouts'] / n:6.1%}  "
+            f"time {r['mean_time_s'] or 0:5.1f} s  near {r['walker_near'] / n:6.1%}")
+    if 'emergency_reached' in r:
+        text += f"  emergency {r['emergency_reached'] / n:6.1%} in {r['mean_response_s'] or 0:5.1f} s"
+    return text
+
+
+def scenario_experiment(splits=('validation', 'test'), per_arena=arenas.PAIRS, modes=SCENARIO_MODES):
+    """Double DQN against PPO (Python, C, Rust) in the three scenarios of docs/rl-scenarios.md:
+    S1 static, S2 dynamic, S3 emergency, every start/goal pair of the held-out arenas."""
+    seeds = {'validation': arenas.VALIDATION_SEEDS, 'test': arenas.TEST_SEEDS}
+    rows = {}
+    for scenario in SCENARIO_RUNS:
+        for split in splits:
+            print(f"\n{scenario} / {split} ({len(seeds[split]) * per_arena} episodes)", flush=True)
+            for mode in modes:
+                start = time.perf_counter()
+                r = env.evaluate(POLICIES[mode]().act, seeds[split], per_arena, record=True, scenario=scenario)
+                r['seconds'] = time.perf_counter() - start
+                del r['tracks'], r['episodes_list']   # keep the per-episode outcomes for paired tests
+                rows.setdefault(mode, {}).setdefault(scenario, {})[split] = r
+                print(f"  {mode:16s} {scenario_row(r)}", flush=True)
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--train', action='store_true', help='also time every learner')
     ap.add_argument('--train-steps', type=int, default=200_000, help='transitions per timed training run')
     ap.add_argument('--hybrid', action='store_true', help='only the Lab 9 hybrid experiment (hybrid.json)')
+    ap.add_argument('--scenarios', action='store_true',
+                    help='only Double DQN vs PPO in the static, dynamic and emergency scenarios (scenarios.json)')
     ap.add_argument('--out', default=os.path.expanduser('~/factory_ws/results/navigation_comparison'))
     args = ap.parse_args()
-    if args.hybrid:
-        rows = hybrid_experiment()
+    import torch
+
+    torch.set_num_threads(1)    # many torch threads per run froze the course VM (load 26 on 6 cores)
+    if args.hybrid or args.scenarios:
+        rows = hybrid_experiment() if args.hybrid else scenario_experiment()
         os.makedirs(args.out, exist_ok=True)
-        path = os.path.join(args.out, 'hybrid.json')
+        path = os.path.join(args.out, 'hybrid.json' if args.hybrid else 'scenarios.json')
         with open(path, 'w') as f:
             json.dump(rows, f, indent=2)
         print(f'\nresults: {path}')

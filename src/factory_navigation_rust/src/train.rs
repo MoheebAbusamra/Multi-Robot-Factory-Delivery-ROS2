@@ -29,14 +29,44 @@ fn reset_all(arenas: &NavArenas, episodes: &mut [Episode], states: &mut [f32], r
     }
 }
 
+/// Transitions per PPO rollout, and per row of the training curves of both learners.
+const CURVE_CHUNK: usize = 2048;
+
+/// Rows of the PPO training curve (one per rollout); the curve buffer holds two f64 per row.
+pub fn ppo_curve_rows(steps: usize) -> usize {
+    (steps + CURVE_CHUNK - 1) / CURVE_CHUNK
+}
+
+/// Rows of the Double DQN training curve (one per 2048 / N iterations, plus a final partial row).
+pub fn double_dqn_curve_rows(steps: usize) -> usize {
+    let chunk = CURVE_CHUNK / N;
+    ((steps + N - 1) / N + chunk - 1) / chunk
+}
+
 pub fn double_dqn(arenas: &NavArenas, steps: usize, seed: u64) -> Vec<f32> {
+    double_dqn_tuned(arenas, steps, seed, 3e-4, 0.7, 1000, None)
+}
+
+/// Double DQN with the three settings tuned by PSO given: Adam learning rate, the share of training
+/// over which epsilon falls from 1 to 0.05, and the target-network update interval in transitions.
+/// double_dqn passes the course defaults (3e-4, 0.7, 1000). If `curve` is given it receives two
+/// numbers per 2048 transitions (double_dqn_curve_rows rows): the share of the episodes that ended in
+/// them that reached the goal, and their mean undiscounted return (NaN when none ended).
+pub fn double_dqn_tuned(arenas: &NavArenas, steps: usize, seed: u64, rate: f64, exploration_fraction: f64,
+                        target_interval: i32, mut curve: Option<&mut [f64]>) -> Vec<f32> {
     const CAPACITY: usize = 200000;
     const BATCH: usize = 64;
     let gradient_steps = N / 4;
     let learning_starts = 5000usize;
-    let target_calls = 1000 / N;
-    let (gamma, rate, adam_eps, max_norm) = (0.99, 3e-4, 1e-8, 10.0);
+    let target_calls = target_interval / N as i32;
+    let target_calls = if target_calls > 0 { target_calls as usize } else { 1 };
+    let (gamma, adam_eps, max_norm) = (0.99, 1e-8, 10.0);
     let iterations = (steps + N - 1) / N;
+    let chunk = CURVE_CHUNK / N; // iterations per curve row
+    let mut episode_return = [0f64; N];
+    let mut return_sum = 0.0;
+    let mut ended = 0usize;
+    let mut reached = 0usize;
     let count = parameter_count(A);
     let mut random = Random::seeded(seed);
     let mut env_random = Random::seeded(seed.wrapping_add(1));
@@ -59,7 +89,11 @@ pub fn double_dqn(arenas: &NavArenas, steps: usize, seed: u64) -> Vec<f32> {
     let mut timesteps = 0usize;
     for iteration in 0..iterations {
         let progress = timesteps as f64 / steps as f64;
-        let epsilon = if progress < 0.7 { 1.0 + (0.05 - 1.0) * progress / 0.7 } else { 0.05 };
+        let epsilon = if progress < exploration_fraction {
+            1.0 + (0.05 - 1.0) * progress / exploration_fraction
+        } else {
+            0.05
+        };
         for i in 0..N {
             let state = i * INPUTS..(i + 1) * INPUTS;
             let action = if timesteps < learning_starts || random.uniform() < epsilon {
@@ -77,12 +111,26 @@ pub fn double_dqn(arenas: &NavArenas, steps: usize, seed: u64) -> Vec<f32> {
             rewards[slot] = reward as f32;
             terminal[slot] = outcome.terminated != 0; // timeouts bootstrap
             stored += 1;
+            episode_return[i] += reward;
             if outcome.terminated != 0 || outcome.truncated != 0 {
+                ended += 1;
+                reached += (outcome.reached != 0) as usize;
+                return_sum += episode_return[i];
+                episode_return[i] = 0.0;
                 reset(arenas, &mut episodes[i], &mut env_random);
             }
             observation(arenas, &episodes[i], &mut states[state]);
         }
         timesteps += N;
+        if (iteration + 1) % chunk == 0 || iteration + 1 == iterations {
+            if let Some(curve) = curve.as_deref_mut() {
+                let row = iteration / chunk;
+                write_curve_row(curve, row, ended, reached, return_sum);
+            }
+            ended = 0;
+            reached = 0;
+            return_sum = 0.0;
+        }
         if timesteps > learning_starts {
             let available = if stored < CAPACITY { stored } else { CAPACITY };
             for _ in 0..gradient_steps {
@@ -123,6 +171,12 @@ pub fn double_dqn(arenas: &NavArenas, steps: usize, seed: u64) -> Vec<f32> {
     online
 }
 
+/// Curve row `row`: the success share and mean return of the `ended` episodes (NaN when none ended).
+fn write_curve_row(curve: &mut [f64], row: usize, ended: usize, reached: usize, return_sum: f64) {
+    curve[2 * row] = if ended > 0 { reached as f64 / ended as f64 } else { f64::NAN };
+    curve[2 * row + 1] = if ended > 0 { return_sum / ended as f64 } else { f64::NAN };
+}
+
 /// log N(a; mean, exp(log_std)) summed over the two action dimensions.
 fn gaussian_log_prob(a: &[f64; 2], mean: &[f32; 2], log_std: &[f32; 2]) -> f64 {
     let mut total = 0.0;
@@ -134,11 +188,20 @@ fn gaussian_log_prob(a: &[f64; 2], mean: &[f32; 2], log_std: &[f32; 2]) -> f64 {
 }
 
 pub fn ppo(arenas: &NavArenas, steps: usize, seed: u64) -> (Vec<f32>, [f32; 2], Vec<f32>) {
-    let horizon = 2048 / N;
+    ppo_tuned(arenas, steps, seed, 3e-4, 0.2, 0.005, None)
+}
+
+/// PPO with the three settings tuned by PSO given: Adam learning rate, clip range and entropy
+/// coefficient. ppo passes the course defaults (3e-4, 0.2, 0.005). If `curve` is given it receives
+/// two numbers per rollout of 2048 transitions (ppo_curve_rows rows): the share of the episodes that
+/// ended in that rollout that reached the goal, and their mean undiscounted return (NaN when none ended).
+pub fn ppo_tuned(arenas: &NavArenas, steps: usize, seed: u64, rate: f64, clip: f64, entropy_coef: f64,
+                 mut curve: Option<&mut [f64]>) -> (Vec<f32>, [f32; 2], Vec<f32>) {
+    let horizon = CURVE_CHUNK / N;
     let epochs = 10;
     let minibatch = 256;
-    let (gamma, lam, clip, entropy_coef, value_coef) = (0.99, 0.95, 0.2, 0.005, 0.5);
-    let (max_norm, rate, adam_eps) = (0.5, 3e-4, 1e-5);
+    let (gamma, lam, value_coef) = (0.99, 0.95, 0.5);
+    let (max_norm, adam_eps) = (0.5, 1e-5);
     let size = horizon * N;
     let rollouts = (steps + size - 1) / size;
     let actor_count = parameter_count(2);
@@ -168,8 +231,12 @@ pub fn ppo(arenas: &NavArenas, steps: usize, seed: u64) -> (Vec<f32>, [f32; 2], 
 
     let mut episodes = [Episode::default(); N];
     let mut states = vec![0f32; N * INPUTS];
+    let mut episode_return = [0f64; N];
     reset_all(arenas, &mut episodes, &mut states, &mut env_random);
-    for _ in 0..rollouts {
+    for rollout in 0..rollouts {
+        let mut ended = 0usize;
+        let mut reached = 0usize;
+        let mut return_sum = 0.0;
         for t in 0..horizon {
             for i in 0..N {
                 let n = t * N + i;
@@ -183,6 +250,13 @@ pub fn ppo(arenas: &NavArenas, steps: usize, seed: u64) -> (Vec<f32>, [f32; 2], 
                     a[k] = mean[k] as f64 + (log_std[k] as f64).exp() * random.normal();
                 }
                 let (mut reward, outcome) = step(arenas, &mut episodes[i], a[0], a[1]); // clipped inside
+                episode_return[i] += reward;
+                if outcome.terminated != 0 || outcome.truncated != 0 {
+                    ended += 1;
+                    reached += (outcome.reached != 0) as usize;
+                    return_sum += episode_return[i];
+                    episode_return[i] = 0.0;
+                }
                 obs[n * INPUTS..(n + 1) * INPUTS].copy_from_slice(&states[state.clone()]);
                 observation(arenas, &episodes[i], &mut states[state.clone()]);
                 if outcome.truncated != 0 {
@@ -201,6 +275,9 @@ pub fn ppo(arenas: &NavArenas, steps: usize, seed: u64) -> (Vec<f32>, [f32; 2], 
                     observation(arenas, &episodes[i], &mut states[state]);
                 }
             }
+        }
+        if let Some(curve) = curve.as_deref_mut() {
+            write_curve_row(curve, rollout, ended, reached, return_sum);
         }
         for i in 0..N {
             // generalized advantage estimation

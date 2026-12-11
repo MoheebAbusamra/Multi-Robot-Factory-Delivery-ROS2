@@ -3,6 +3,7 @@
   ros2 run factory_bot send_job TOOL_CRIB QC_LAB --priority urgent
   ros2 run factory_bot send_job --demo          # 4 mixed jobs, one per second
   ros2 run factory_bot send_job --demo --gap 0  # the same 4 jobs all at once
+  ros2 run factory_bot send_job STORES QC_LAB --controller ppo   # this job driven by PPO (planner-free)
 """
 import argparse
 import json
@@ -22,6 +23,8 @@ def main():
     ap.add_argument("--priority", default="routine", choices=["routine", "urgent"])
     ap.add_argument("--demo", action="store_true", help="send 4 example jobs")
     ap.add_argument("--gap", type=float, default=1.0, help="seconds between demo jobs")
+    ap.add_argument("--controller", default=None,
+                    help="navigation mode for these jobs, e.g. pid, ppo, double_dqn_c (default: the fleet's)")
     a, ros_args = ap.parse_known_args()
     jobs = DEMO if a.demo else [(a.pickup, a.dropoff, a.priority)]
     if not a.demo and not (a.pickup and a.dropoff):
@@ -36,8 +39,11 @@ def main():
     if pub.get_subscription_count() == 0:
         print("nobody is listening on /delivery_request - is the fleet manager running?")
     for pickup, dropoff, priority in jobs:
-        pub.publish(String(data=json.dumps({"pickup": pickup, "dropoff": dropoff, "priority": priority})))
-        print(f"sent: {priority} {pickup} -> {dropoff}")
+        request = {"pickup": pickup, "dropoff": dropoff, "priority": priority}
+        if a.controller:
+            request["controller"] = a.controller
+        pub.publish(String(data=json.dumps(request)))
+        print(f"sent: {priority} {pickup} -> {dropoff}" + (f" with {a.controller}" if a.controller else ""))
         time.sleep(a.gap if a.demo else 0.3)
     time.sleep(0.5)                                   # let the last message leave before we exit
     node.destroy_node()

@@ -219,7 +219,8 @@ def test_native_network_round_trips_through_npz(tmp_path):
 
 def test_every_mode_maps_to_a_policy_and_acts():
     assert policies.LEARNED_MODES == ('double_dqn', 'pso', 'ppo', 'double_dqn_c', 'ppo_c', 'pso_c',
-                                      'double_dqn_rust', 'ppo_rust', 'pso_rust')
+                                      'double_dqn_rust', 'ppo_rust', 'pso_rust') + policies.TUNED_MODES
+    assert policies.TUNED_MODES == tuple(f'{a}{b}_tuned' for b in ('', '_c', '_rust') for a in ('double_dqn', 'ppo'))
     assert policies.POLICY_MODES == (policies.LEARNED_MODES + ('gap',)
                                      + tuple(f'hybrid_{m}' for m in policies.LEARNED_MODES))
     obs = next(random_states(1, seed=15))[0].observation()
