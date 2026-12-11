@@ -3,7 +3,38 @@ import time
 from concurrent.futures import Future
 
 PLANNERS = (('A*', 'astar'), ('Dijkstra', 'dijkstra'), ('BFS', 'bfs'))
-CONTROLLERS = (('Pure pursuit', 'pure_pursuit'), ('PID', 'pid'))
+CONTROLLERS = (('Pure pursuit', 'pure_pursuit'), ('PID', 'pid'),
+               ('Reinforcement learning · Double DQN', 'double_dqn'),
+               ('Reinforcement learning · Double DQN (C)', 'double_dqn_c'),
+               ('Reinforcement learning · Double DQN (Rust)', 'double_dqn_rust'),
+               ('Reinforcement learning · PPO', 'ppo'),
+               ('Reinforcement learning · PPO (C)', 'ppo_c'),
+               ('Reinforcement learning · PPO (Rust)', 'ppo_rust'),
+               ('Reinforcement learning · Double DQN, PSO-tuned', 'double_dqn_tuned'),
+               ('Reinforcement learning · Double DQN (C), PSO-tuned', 'double_dqn_c_tuned'),
+               ('Reinforcement learning · Double DQN (Rust), PSO-tuned', 'double_dqn_rust_tuned'),
+               ('Reinforcement learning · PPO, PSO-tuned', 'ppo_tuned'),
+               ('Reinforcement learning · PPO (C), PSO-tuned', 'ppo_c_tuned'),
+               ('Reinforcement learning · PPO (Rust), PSO-tuned', 'ppo_rust_tuned'),
+               ('Swarm intelligence · PSO', 'pso'),
+               ('Swarm intelligence · PSO (C)', 'pso_c'),
+               ('Swarm intelligence · PSO (Rust)', 'pso_rust'),
+               ('Classical · Gap following (Lab 9)', 'gap'),
+               ('Hybrid · Gap following + Double DQN', 'hybrid_double_dqn'),
+               ('Hybrid · Gap following + Double DQN (C)', 'hybrid_double_dqn_c'),
+               ('Hybrid · Gap following + Double DQN (Rust)', 'hybrid_double_dqn_rust'),
+               ('Hybrid · Gap following + PPO', 'hybrid_ppo'),
+               ('Hybrid · Gap following + PPO (C)', 'hybrid_ppo_c'),
+               ('Hybrid · Gap following + PPO (Rust)', 'hybrid_ppo_rust'),
+               ('Hybrid · Gap following + PSO', 'hybrid_pso'),
+               ('Hybrid · Gap following + PSO (C)', 'hybrid_pso_c'),
+               ('Hybrid · Gap following + PSO (Rust)', 'hybrid_pso_rust'),
+               ('Hybrid · Gap following + Double DQN, PSO-tuned', 'hybrid_double_dqn_tuned'),
+               ('Hybrid · Gap following + Double DQN (C), PSO-tuned', 'hybrid_double_dqn_c_tuned'),
+               ('Hybrid · Gap following + Double DQN (Rust), PSO-tuned', 'hybrid_double_dqn_rust_tuned'),
+               ('Hybrid · Gap following + PPO, PSO-tuned', 'hybrid_ppo_tuned'),
+               ('Hybrid · Gap following + PPO (C), PSO-tuned', 'hybrid_ppo_c_tuned'),
+               ('Hybrid · Gap following + PPO (Rust), PSO-tuned', 'hybrid_ppo_rust_tuned'))
 TARGETS = {'/fleet_manager': ('algorithm',),
            '/robot1/navigator': ('algorithm', 'controller'),
            '/robot2/navigator': ('algorithm', 'controller')}
@@ -14,11 +45,13 @@ def navigation_request(algorithm, controller):
     if algorithm not in dict((value, label) for label, value in PLANNERS):
         raise ValueError('Choose A*, Dijkstra or BFS.')
     if controller not in dict((value, label) for label, value in CONTROLLERS):
-        raise ValueError('Choose PID or Pure pursuit.')
+        raise ValueError('Choose a navigation mode.')
     return {'algorithm': algorithm, 'controller': controller}
 
 
 def display_option(value, options):
+    if options is PLANNERS and value == 'none':   # goals of the planner-free modes have no route
+        return 'No planner (learned mode)'
     return dict((key, label) for label, key in options).get(value, 'Unknown')
 
 

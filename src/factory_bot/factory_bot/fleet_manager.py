@@ -8,6 +8,11 @@ Emergency:   /emergency_call (std_msgs/String JSON)  {"station": "ASSEMBLY_A", "
                interrupted (scheduler.pick_robot_to_interrupt). Its job goes back in the queue -
                or, if it is already carrying the cargo, it finishes that delivery after the emergency.
                Emergency legs are driven faster (emergency_speed).
+Controller:  how the navigators drive every leg: the parameter controller (default "" = no
+               "controller" in the goal, so each navigator's own controller parameter decides, as before)
+               or, for one job, the request's optional "controller" (also in emergency calls).
+               pure_pursuit, pid or a planner-free mode (navigation_policies.POLICY_MODES: double_dqn,
+               ppo, pso, their _c / _rust versions, gap, hybrid_*). Unknown names are rejected.
 Robots:      sends station names to /robotN/goto and watches /robotN/nav_status (the navigators)
 Out:         /fleet/state (String JSON, 1 Hz: robots + queue, for the dashboard later)
              ~/factory_ws/results/jobs.csv (one row per finished job: waiting, driving, total times)
@@ -36,11 +41,34 @@ from rclpy.parameter import Parameter
 from factory_bot.planners import plan
 from factory_bot.planning_grid import PlanningGrid
 from factory_bot.map_source import resolve_map_yaml
+from factory_bot.navigation_policies import POLICY_MODES
 from factory_bot.scheduler import Job, assign, pick_robot_to_interrupt, waiting_in_order
 
 CSV_COLUMNS = ["id", "priority", "pickup", "dropoff", "robot", "state", "allocation", "created", "assigned",
                "picked", "delivered", "wait_s", "to_pickup_s", "to_dropoff_s", "total_s", "distance_m", "attempts",
                "interrupted"]
+NAVIGATION_MODES = ("pure_pursuit", "pid") + POLICY_MODES      # what a navigator's "controller" accepts
+
+
+def check_controller(name):
+    """-> name if the navigators accept it ("" = leave it to each navigator), else ValueError."""
+    if name and name not in NAVIGATION_MODES:
+        raise ValueError(f"unknown controller {name!r}: use {', '.join(NAVIGATION_MODES)} "
+                         f"(or '' for each navigator's own)")
+    return name
+
+
+def goto_request(station, algorithm, job=None, controller="", emergency_speed=None):
+    """The JSON for /robotN/goto. The job's own controller wins over the fleet's; with neither, no
+    "controller" is sent and the navigator uses its own controller parameter (as before)."""
+    request = {"goal": station, "algorithm": algorithm}
+    request["priority"] = job.priority if job is not None else "routine"
+    if job is not None and job.priority == "emergency":
+        request["speed"] = emergency_speed
+    controller = (job.controller if job is not None else "") or controller
+    if controller:
+        request["controller"] = controller
+    return request
 
 
 class FleetManager(Node):
@@ -50,6 +78,7 @@ class FleetManager(Node):
         self.declare_parameter("robots", ["robot1", "robot2"])
         self.declare_parameter("allocation", "greedy")           # or "optimal"
         self.declare_parameter("algorithm", "astar")             # passed on to the navigators
+        self.declare_parameter("controller", "")                 # "" = each navigator's own; or e.g. ppo
         self.declare_parameter("map_yaml", os.path.join(share, "maps", "factory_map.yaml"))
         self.declare_parameter("start_paused", False)
         self.declare_parameter("dwell_s", 3.0)                   # loading / unloading time
@@ -59,6 +88,7 @@ class FleetManager(Node):
         self.declare_parameter("results_csv", os.path.expanduser("~/factory_ws/results/jobs.csv"))
         get = lambda n: self.get_parameter(n).value             # noqa: E731
         self.get = get
+        check_controller(get("controller"))                      # unknown mode -> refuse to start
         map_yaml = resolve_map_yaml(get("map_yaml"))
         self.grid = PlanningGrid.from_files(map_yaml,
                                             os.path.join(share, "config", "planning.yaml"),
@@ -86,7 +116,8 @@ class FleetManager(Node):
         self.create_service(LoadMap, "~/activate_map", self.on_map_load)
         self.create_timer(0.5, self.step)
         self.create_timer(1.0, self.publish_state, clock=Clock(clock_type=ClockType.STEADY_TIME))
-        self.get_logger().info(f"fleet manager: robots {list(self.robots)}, allocation {get('allocation')}, map {map_yaml}")
+        self.get_logger().info(f"fleet manager: robots {list(self.robots)}, allocation {get('allocation')}, "
+                               f"controller {get('controller') or 'navigator default'}, map {map_yaml}")
 
     # ------------------------------------------------------------------ inputs
     def now(self):
@@ -150,11 +181,13 @@ class FleetManager(Node):
                 raise ValueError(f"unknown station in {pickup} -> {dropoff}")
             if priority not in ("routine", "urgent"):
                 raise ValueError(f"priority must be routine or urgent, not {priority!r}")
+            controller = check_controller(req.get("controller") or "")
         except (ValueError, KeyError) as e:
             self.get_logger().error(f"bad delivery request {msg.data!r}: {e}")
             return
         self.counter += 1
-        job = Job(req.get("id", f"J{self.counter:03d}"), pickup, dropoff, priority, created=self.now())
+        job = Job(req.get("id", f"J{self.counter:03d}"), pickup, dropoff, priority, created=self.now(),
+                  controller=controller)
         self.jobs.append(job)
         self.get_logger().info(f"new job {job.id}: {priority} {pickup} -> {dropoff} "
                                f"({len(waiting_in_order(self.jobs))} waiting)")
@@ -165,11 +198,13 @@ class FleetManager(Node):
             station, kit = req["station"], req.get("kit", self.get("emergency_kit"))
             if station not in self.stations or kit not in self.stations:
                 raise ValueError(f"unknown station in {kit} -> {station}")
+            controller = check_controller(req.get("controller") or "")
         except (ValueError, KeyError) as e:
             self.get_logger().error(f"bad emergency call {msg.data!r}: {e}")
             return
         self.counter += 1
-        job = Job(req.get("id", f"E{self.counter:03d}"), kit, station, "emergency", created=self.now())
+        job = Job(req.get("id", f"E{self.counter:03d}"), kit, station, "emergency", created=self.now(),
+                  controller=controller)
         self.jobs.append(job)
         self.get_logger().warn(f"EMERGENCY {job.id} at {station}: bring the kit from {kit}")
         self.allocate(self.now())                     # don't wait for the next tick
@@ -179,10 +214,14 @@ class FleetManager(Node):
         rec = self.robots[robot]
         goal = (rec["status"] or {}).get("goal") or {}
         rec["sent_seq"], rec["target"] = goal.get("seq", 0), station
-        request = {"goal": station, "algorithm": self.get("algorithm")}
-        request["priority"] = rec["job"].priority if rec["job"] is not None else "routine"
-        if rec["job"] is not None and rec["job"].priority == "emergency":
-            request["speed"] = self.get("emergency_speed")
+        controller = self.get("controller")
+        try:
+            check_controller(controller)              # it can be changed while running (ros2 param set)
+        except ValueError as e:
+            self.get_logger().error(f"{e} - sending no controller (the navigator's own decides)")
+            controller = ""
+        request = goto_request(station, self.get("algorithm"), rec["job"], controller,
+                               self.get("emergency_speed"))
         self.goto[robot].publish(String(data=json.dumps(request)))
 
     def leg_result(self, robot):

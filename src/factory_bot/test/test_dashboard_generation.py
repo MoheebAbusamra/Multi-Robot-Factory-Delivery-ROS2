@@ -3,6 +3,7 @@ import os
 import time
 from pathlib import Path
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
+import pytest
 from PyQt5.QtWidgets import QApplication
 
 from factory_bot.dashboard import Dashboard, preview
@@ -11,7 +12,8 @@ from factory_bot.dashboard_generation import GenerationDialog
 from test_dashboard_maps import Bridge
 
 
-def test_generation_controls_progress_outputs_and_explicit_preview():
+@pytest.mark.parametrize('backend', ['toolbox', 'python', 'c'])
+def test_generation_controls_progress_outputs_and_explicit_preview(backend):
     app=QApplication.instance() or QApplication([]);share=Path(__file__).resolve().parents[1]
     state=DashboardState();preview(state,share);state.preview=False;bridge=Bridge()
     w=Dashboard(share,state,bridge);w.timer.stop()
@@ -19,8 +21,10 @@ def test_generation_controls_progress_outputs_and_explicit_preview():
     state.update('/maps/status',status);d=GenerationDialog(w.maps_panel);d.timer.stop()
     try:
         assert d.mode.count()==3 and d.start.isEnabled() and not d.finish.isEnabled()
+        d.backend.setCurrentIndex(d.backend.findData(backend))
         d.mode.setCurrentIndex(2);d.start.click();assert bridge.requests[-1][1]['mode']=='slam_ogm' and bridge.requests[-1][1]['rviz'] is True
         request=bridge.requests[-1][1]
+        assert request['backend']==backend
         session={'id':'test','busy':True,'phase':'SURVEYING','mode':'slam_ogm','waypoint':2,'total':14,
             'started_wall':time.monotonic()-1,'survey_fraction':.25,'engine':{'scans':80,'slam_poses':21,'hybrid_pairs':21,'pose':[1.,2.,0.]}}
         status.update(phase='MAPPING/SURVEYING',busy=True,can_activate=False,can_generate=False,mapping=session,

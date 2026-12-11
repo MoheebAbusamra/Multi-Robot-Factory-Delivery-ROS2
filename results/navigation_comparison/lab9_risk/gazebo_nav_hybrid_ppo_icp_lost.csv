@@ -1,0 +1,6 @@
+robot,name,algorithm,controller,result,plan_ms,expanded,path_m,travel_s,driven_m,goal_error_m,heading_error_deg,cross_track_mean_m,cross_track_max_m,min_front_m,blocked_count,replans,replan_ms,reason
+robot1,TOOL_CRIB,none,hybrid_ppo,ARRIVED,0.0,0,4.55,24.2,4.54,0.104,5.5,0.061,0.166,0.59,0,0,0.0,
+robot1,STORES,none,hybrid_ppo,ARRIVED,0.0,0,5.41,23.9,5.35,0.115,1.3,0.091,0.136,0.58,0,0,0.0,
+robot1,ASSEMBLY_A,none,hybrid_ppo,ARRIVED,0.0,0,13.19,152.9,20.8,0.101,6.1,1.829,3.643,0.25,11,0,0.0,
+robot1,ASSEMBLY_B,none,hybrid_ppo,ARRIVED,0.0,0,6.27,223.3,18.16,0.117,5.8,2.698,4.444,0.26,16,0,0.0,
+robot1,HOME_1,none,hybrid_ppo,TIMEOUT,0.0,0,14.18,,,,,,,,0,0,0.0,

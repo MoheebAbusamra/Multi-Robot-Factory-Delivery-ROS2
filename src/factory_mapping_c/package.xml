@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>factory_mapping_c</name>
+  <version>0.1.0</version>
+  <description>Native C occupancy-grid mapping and lidar SLAM for the factory fleet</description>
+  <maintainer email="ros@todo.todo">ros</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

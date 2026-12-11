@@ -1,0 +1,1024 @@
+{
+  "gap": {
+    "validation": {
+      "episodes": 200,
+      "reached": 119,
+      "collisions": 68,
+      "zone": 4,
+      "timeouts": 9,
+      "reached_blocked": 26,
+      "reached_open": 93,
+      "mean_time_s": 22.462184873949578
+    },
+    "test": {
+      "episodes": 200,
+      "reached": 116,
+      "collisions": 67,
+      "zone": 3,
+      "timeouts": 14,
+      "reached_blocked": 22,
+      "reached_open": 94,
+      "mean_time_s": 21.371551724137927
+    },
+    "disturbed": {
+      "episodes": 200,
+      "reached": 122,
+      "collisions": 66,
+      "zone": 5,
+      "timeouts": 7,
+      "reached_blocked": 29,
+      "reached_open": 93,
+      "mean_time_s": 23.16639344262295
+    }
+  },
+  "double_dqn": {
+    "alone": {
+      "validation": {
+        "episodes": 200,
+        "reached": 125,
+        "collisions": 19,
+        "zone": 1,
+        "timeouts": 55,
+        "reached_blocked": 45,
+        "reached_open": 80,
+        "mean_time_s": 26.692800000000002
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 116,
+        "collisions": 11,
+        "zone": 0,
+        "timeouts": 73,
+        "reached_blocked": 35,
+        "reached_open": 81,
+        "mean_time_s": 25.79224137931034
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 148,
+        "collisions": 18,
+        "zone": 1,
+        "timeouts": 33,
+        "reached_blocked": 53,
+        "reached_open": 95,
+        "mean_time_s": 27.49391891891892
+      }
+    },
+    "hybrid_course": {
+      "validation": {
+        "episodes": 200,
+        "reached": 119,
+        "collisions": 68,
+        "zone": 3,
+        "timeouts": 10,
+        "reached_blocked": 26,
+        "reached_open": 93,
+        "mean_time_s": 22.462184873949578,
+        "handovers": 23,
+        "learned_fraction": 0.0137311478093601
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 116,
+        "collisions": 69,
+        "zone": 3,
+        "timeouts": 12,
+        "reached_blocked": 22,
+        "reached_open": 94,
+        "mean_time_s": 21.37068965517241,
+        "handovers": 41,
+        "learned_fraction": 0.023701985677083332
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 123,
+        "collisions": 66,
+        "zone": 5,
+        "timeouts": 6,
+        "reached_blocked": 30,
+        "reached_open": 93,
+        "mean_time_s": 23.188617886178864,
+        "handovers": 60,
+        "learned_fraction": 0.03447857720291027
+      }
+    },
+    "hybrid": {
+      "validation": {
+        "episodes": 200,
+        "reached": 153,
+        "collisions": 26,
+        "zone": 1,
+        "timeouts": 20,
+        "reached_blocked": 60,
+        "reached_open": 93,
+        "mean_time_s": 25.24575163398693,
+        "handovers": 443,
+        "learned_fraction": 0.22902993148214928
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 149,
+        "collisions": 22,
+        "zone": 0,
+        "timeouts": 29,
+        "reached_blocked": 50,
+        "reached_open": 99,
+        "mean_time_s": 24.51342281879195,
+        "handovers": 587,
+        "learned_fraction": 0.2891420709096095
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 153,
+        "collisions": 24,
+        "zone": 1,
+        "timeouts": 22,
+        "reached_blocked": 59,
+        "reached_open": 94,
+        "mean_time_s": 25.661437908496737,
+        "handovers": 880,
+        "learned_fraction": 0.4332816202669758
+      }
+    }
+  },
+  "pso": {
+    "alone": {
+      "validation": {
+        "episodes": 200,
+        "reached": 110,
+        "collisions": 13,
+        "zone": 0,
+        "timeouts": 77,
+        "reached_blocked": 21,
+        "reached_open": 89,
+        "mean_time_s": 23.679999999999996
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 105,
+        "collisions": 1,
+        "zone": 0,
+        "timeouts": 94,
+        "reached_blocked": 13,
+        "reached_open": 92,
+        "mean_time_s": 20.296190476190475
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 120,
+        "collisions": 65,
+        "zone": 3,
+        "timeouts": 12,
+        "reached_blocked": 31,
+        "reached_open": 89,
+        "mean_time_s": 26.490833333333335
+      }
+    },
+    "hybrid_course": {
+      "validation": {
+        "episodes": 200,
+        "reached": 119,
+        "collisions": 67,
+        "zone": 4,
+        "timeouts": 10,
+        "reached_blocked": 26,
+        "reached_open": 93,
+        "mean_time_s": 22.462184873949578,
+        "handovers": 51,
+        "learned_fraction": 0.030955367620280824
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 116,
+        "collisions": 66,
+        "zone": 3,
+        "timeouts": 15,
+        "reached_blocked": 22,
+        "reached_open": 94,
+        "mean_time_s": 21.383620689655167,
+        "handovers": 48,
+        "learned_fraction": 0.02853962149580002
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 123,
+        "collisions": 67,
+        "zone": 5,
+        "timeouts": 5,
+        "reached_blocked": 30,
+        "reached_open": 93,
+        "mean_time_s": 23.429268292682924,
+        "handovers": 44,
+        "learned_fraction": 0.025359764442416954
+      }
+    },
+    "hybrid": {
+      "validation": {
+        "episodes": 200,
+        "reached": 122,
+        "collisions": 52,
+        "zone": 2,
+        "timeouts": 24,
+        "reached_blocked": 28,
+        "reached_open": 94,
+        "mean_time_s": 23.40573770491803,
+        "handovers": 858,
+        "learned_fraction": 0.3866770752016654
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 115,
+        "collisions": 43,
+        "zone": 4,
+        "timeouts": 38,
+        "reached_blocked": 18,
+        "reached_open": 97,
+        "mean_time_s": 22.11913043478261,
+        "handovers": 1055,
+        "learned_fraction": 0.45123828985048425
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 119,
+        "collisions": 72,
+        "zone": 3,
+        "timeouts": 6,
+        "reached_blocked": 28,
+        "reached_open": 91,
+        "mean_time_s": 23.884033613445382,
+        "handovers": 786,
+        "learned_fraction": 0.44108803440928734
+      }
+    }
+  },
+  "ppo": {
+    "alone": {
+      "validation": {
+        "episodes": 200,
+        "reached": 153,
+        "collisions": 23,
+        "zone": 1,
+        "timeouts": 23,
+        "reached_blocked": 59,
+        "reached_open": 94,
+        "mean_time_s": 26.136601307189544
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 133,
+        "collisions": 33,
+        "zone": 1,
+        "timeouts": 33,
+        "reached_blocked": 39,
+        "reached_open": 94,
+        "mean_time_s": 24.18195488721805
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 142,
+        "collisions": 35,
+        "zone": 2,
+        "timeouts": 21,
+        "reached_blocked": 51,
+        "reached_open": 91,
+        "mean_time_s": 27.18169014084507
+      }
+    },
+    "hybrid_course": {
+      "validation": {
+        "episodes": 200,
+        "reached": 120,
+        "collisions": 67,
+        "zone": 4,
+        "timeouts": 9,
+        "reached_blocked": 27,
+        "reached_open": 93,
+        "mean_time_s": 22.716666666666665,
+        "handovers": 7,
+        "learned_fraction": 0.004301339560034411
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 116,
+        "collisions": 69,
+        "zone": 3,
+        "timeouts": 12,
+        "reached_blocked": 22,
+        "reached_open": 94,
+        "mean_time_s": 21.37068965517241,
+        "handovers": 10,
+        "learned_fraction": 0.004625805385759128
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 123,
+        "collisions": 64,
+        "zone": 5,
+        "timeouts": 8,
+        "reached_blocked": 30,
+        "reached_open": 93,
+        "mean_time_s": 23.17317073170732,
+        "handovers": 47,
+        "learned_fraction": 0.026565386984192158
+      }
+    },
+    "hybrid": {
+      "validation": {
+        "episodes": 200,
+        "reached": 151,
+        "collisions": 26,
+        "zone": 1,
+        "timeouts": 22,
+        "reached_blocked": 57,
+        "reached_open": 94,
+        "mean_time_s": 24.73443708609272,
+        "handovers": 376,
+        "learned_fraction": 0.1877632297742612
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 135,
+        "collisions": 39,
+        "zone": 0,
+        "timeouts": 26,
+        "reached_blocked": 37,
+        "reached_open": 98,
+        "mean_time_s": 23.132592592592598,
+        "handovers": 460,
+        "learned_fraction": 0.23284641589526817
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 141,
+        "collisions": 35,
+        "zone": 2,
+        "timeouts": 22,
+        "reached_blocked": 49,
+        "reached_open": 92,
+        "mean_time_s": 24.360283687943262,
+        "handovers": 768,
+        "learned_fraction": 0.3963210702341137
+      }
+    }
+  },
+  "double_dqn_c": {
+    "alone": {
+      "validation": {
+        "episodes": 200,
+        "reached": 137,
+        "collisions": 20,
+        "zone": 1,
+        "timeouts": 42,
+        "reached_blocked": 52,
+        "reached_open": 85,
+        "mean_time_s": 26.878102189781025
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 126,
+        "collisions": 18,
+        "zone": 0,
+        "timeouts": 56,
+        "reached_blocked": 41,
+        "reached_open": 85,
+        "mean_time_s": 25.622222222222227
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 159,
+        "collisions": 15,
+        "zone": 1,
+        "timeouts": 25,
+        "reached_blocked": 65,
+        "reached_open": 94,
+        "mean_time_s": 28.63396226415095
+      }
+    },
+    "hybrid_course": {
+      "validation": {
+        "episodes": 200,
+        "reached": 119,
+        "collisions": 67,
+        "zone": 3,
+        "timeouts": 11,
+        "reached_blocked": 26,
+        "reached_open": 93,
+        "mean_time_s": 22.462184873949578,
+        "handovers": 40,
+        "learned_fraction": 0.02406422560466206
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 116,
+        "collisions": 67,
+        "zone": 3,
+        "timeouts": 14,
+        "reached_blocked": 22,
+        "reached_open": 94,
+        "mean_time_s": 21.372413793103448,
+        "handovers": 22,
+        "learned_fraction": 0.012473293315698443
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 125,
+        "collisions": 62,
+        "zone": 5,
+        "timeouts": 8,
+        "reached_blocked": 32,
+        "reached_open": 93,
+        "mean_time_s": 23.572800000000004,
+        "handovers": 56,
+        "learned_fraction": 0.031213406016555624
+      }
+    },
+    "hybrid": {
+      "validation": {
+        "episodes": 200,
+        "reached": 156,
+        "collisions": 23,
+        "zone": 1,
+        "timeouts": 20,
+        "reached_blocked": 62,
+        "reached_open": 94,
+        "mean_time_s": 25.548717948717947,
+        "handovers": 434,
+        "learned_fraction": 0.22251620349817988
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 150,
+        "collisions": 23,
+        "zone": 0,
+        "timeouts": 27,
+        "reached_blocked": 52,
+        "reached_open": 98,
+        "mean_time_s": 24.354000000000006,
+        "handovers": 540,
+        "learned_fraction": 0.2710180425708076
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 160,
+        "collisions": 19,
+        "zone": 1,
+        "timeouts": 20,
+        "reached_blocked": 65,
+        "reached_open": 95,
+        "mean_time_s": 26.31875,
+        "handovers": 870,
+        "learned_fraction": 0.42841670615311717
+      }
+    }
+  },
+  "ppo_c": {
+    "alone": {
+      "validation": {
+        "episodes": 200,
+        "reached": 127,
+        "collisions": 39,
+        "zone": 2,
+        "timeouts": 32,
+        "reached_blocked": 37,
+        "reached_open": 90,
+        "mean_time_s": 23.566141732283462
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 105,
+        "collisions": 56,
+        "zone": 1,
+        "timeouts": 38,
+        "reached_blocked": 20,
+        "reached_open": 85,
+        "mean_time_s": 21.20095238095238
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 131,
+        "collisions": 52,
+        "zone": 1,
+        "timeouts": 16,
+        "reached_blocked": 40,
+        "reached_open": 91,
+        "mean_time_s": 24.66641221374046
+      }
+    },
+    "hybrid_course": {
+      "validation": {
+        "episodes": 200,
+        "reached": 119,
+        "collisions": 69,
+        "zone": 2,
+        "timeouts": 10,
+        "reached_blocked": 26,
+        "reached_open": 93,
+        "mean_time_s": 22.462184873949578,
+        "handovers": 26,
+        "learned_fraction": 0.01477598695750872
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 116,
+        "collisions": 69,
+        "zone": 3,
+        "timeouts": 12,
+        "reached_blocked": 22,
+        "reached_open": 94,
+        "mean_time_s": 21.37068965517241,
+        "handovers": 12,
+        "learned_fraction": 0.005667160935183116
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 123,
+        "collisions": 63,
+        "zone": 4,
+        "timeouts": 10,
+        "reached_blocked": 30,
+        "reached_open": 93,
+        "mean_time_s": 23.17235772357724,
+        "handovers": 109,
+        "learned_fraction": 0.06165613836808008
+      }
+    },
+    "hybrid": {
+      "validation": {
+        "episodes": 200,
+        "reached": 127,
+        "collisions": 49,
+        "zone": 2,
+        "timeouts": 22,
+        "reached_blocked": 35,
+        "reached_open": 92,
+        "mean_time_s": 23.206299212598424,
+        "handovers": 408,
+        "learned_fraction": 0.21467137269865497
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 120,
+        "collisions": 49,
+        "zone": 2,
+        "timeouts": 29,
+        "reached_blocked": 24,
+        "reached_open": 96,
+        "mean_time_s": 21.72583333333333,
+        "handovers": 482,
+        "learned_fraction": 0.25724349505737987
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 127,
+        "collisions": 56,
+        "zone": 2,
+        "timeouts": 15,
+        "reached_blocked": 38,
+        "reached_open": 89,
+        "mean_time_s": 23.60629921259843,
+        "handovers": 730,
+        "learned_fraction": 0.39960768928991763
+      }
+    }
+  },
+  "pso_c": {
+    "alone": {
+      "validation": {
+        "episodes": 200,
+        "reached": 109,
+        "collisions": 13,
+        "zone": 0,
+        "timeouts": 78,
+        "reached_blocked": 20,
+        "reached_open": 89,
+        "mean_time_s": 23.63302752293578
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 104,
+        "collisions": 1,
+        "zone": 0,
+        "timeouts": 95,
+        "reached_blocked": 12,
+        "reached_open": 92,
+        "mean_time_s": 20.19423076923077
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 116,
+        "collisions": 70,
+        "zone": 3,
+        "timeouts": 11,
+        "reached_blocked": 27,
+        "reached_open": 89,
+        "mean_time_s": 26.495689655172413
+      }
+    },
+    "hybrid_course": {
+      "validation": {
+        "episodes": 200,
+        "reached": 119,
+        "collisions": 67,
+        "zone": 4,
+        "timeouts": 10,
+        "reached_blocked": 26,
+        "reached_open": 93,
+        "mean_time_s": 22.462184873949578,
+        "handovers": 52,
+        "learned_fraction": 0.03151833518537226
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 116,
+        "collisions": 66,
+        "zone": 3,
+        "timeouts": 15,
+        "reached_blocked": 22,
+        "reached_open": 94,
+        "mean_time_s": 21.382758620689653,
+        "handovers": 54,
+        "learned_fraction": 0.03204856699138783
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 123,
+        "collisions": 66,
+        "zone": 5,
+        "timeouts": 6,
+        "reached_blocked": 30,
+        "reached_open": 93,
+        "mean_time_s": 23.28211382113821,
+        "handovers": 40,
+        "learned_fraction": 0.021999916981445353
+      }
+    },
+    "hybrid": {
+      "validation": {
+        "episodes": 200,
+        "reached": 121,
+        "collisions": 53,
+        "zone": 2,
+        "timeouts": 24,
+        "reached_blocked": 27,
+        "reached_open": 94,
+        "mean_time_s": 23.145454545454548,
+        "handovers": 855,
+        "learned_fraction": 0.38771395148380744
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 115,
+        "collisions": 45,
+        "zone": 3,
+        "timeouts": 37,
+        "reached_blocked": 18,
+        "reached_open": 97,
+        "mean_time_s": 21.985217391304346,
+        "handovers": 1051,
+        "learned_fraction": 0.4500993406087132
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 120,
+        "collisions": 72,
+        "zone": 3,
+        "timeouts": 5,
+        "reached_blocked": 28,
+        "reached_open": 92,
+        "mean_time_s": 24.135833333333334,
+        "handovers": 790,
+        "learned_fraction": 0.4371030728570865
+      }
+    }
+  },
+  "double_dqn_rust": {
+    "alone": {
+      "validation": {
+        "episodes": 200,
+        "reached": 137,
+        "collisions": 20,
+        "zone": 1,
+        "timeouts": 42,
+        "reached_blocked": 52,
+        "reached_open": 85,
+        "mean_time_s": 26.878102189781025
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 126,
+        "collisions": 18,
+        "zone": 0,
+        "timeouts": 56,
+        "reached_blocked": 41,
+        "reached_open": 85,
+        "mean_time_s": 25.622222222222227
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 159,
+        "collisions": 15,
+        "zone": 1,
+        "timeouts": 25,
+        "reached_blocked": 65,
+        "reached_open": 94,
+        "mean_time_s": 28.63396226415095
+      }
+    },
+    "hybrid_course": {
+      "validation": {
+        "episodes": 200,
+        "reached": 119,
+        "collisions": 67,
+        "zone": 3,
+        "timeouts": 11,
+        "reached_blocked": 26,
+        "reached_open": 93,
+        "mean_time_s": 22.462184873949578,
+        "handovers": 40,
+        "learned_fraction": 0.02406422560466206
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 116,
+        "collisions": 67,
+        "zone": 3,
+        "timeouts": 14,
+        "reached_blocked": 22,
+        "reached_open": 94,
+        "mean_time_s": 21.372413793103448,
+        "handovers": 22,
+        "learned_fraction": 0.012473293315698443
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 125,
+        "collisions": 62,
+        "zone": 5,
+        "timeouts": 8,
+        "reached_blocked": 32,
+        "reached_open": 93,
+        "mean_time_s": 23.572800000000004,
+        "handovers": 56,
+        "learned_fraction": 0.031213406016555624
+      }
+    },
+    "hybrid": {
+      "validation": {
+        "episodes": 200,
+        "reached": 156,
+        "collisions": 23,
+        "zone": 1,
+        "timeouts": 20,
+        "reached_blocked": 62,
+        "reached_open": 94,
+        "mean_time_s": 25.548717948717947,
+        "handovers": 434,
+        "learned_fraction": 0.22251620349817988
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 150,
+        "collisions": 23,
+        "zone": 0,
+        "timeouts": 27,
+        "reached_blocked": 52,
+        "reached_open": 98,
+        "mean_time_s": 24.354000000000006,
+        "handovers": 540,
+        "learned_fraction": 0.2710180425708076
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 160,
+        "collisions": 19,
+        "zone": 1,
+        "timeouts": 20,
+        "reached_blocked": 65,
+        "reached_open": 95,
+        "mean_time_s": 26.31875,
+        "handovers": 870,
+        "learned_fraction": 0.42841670615311717
+      }
+    }
+  },
+  "ppo_rust": {
+    "alone": {
+      "validation": {
+        "episodes": 200,
+        "reached": 127,
+        "collisions": 39,
+        "zone": 2,
+        "timeouts": 32,
+        "reached_blocked": 37,
+        "reached_open": 90,
+        "mean_time_s": 23.566141732283462
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 105,
+        "collisions": 56,
+        "zone": 1,
+        "timeouts": 38,
+        "reached_blocked": 20,
+        "reached_open": 85,
+        "mean_time_s": 21.20095238095238
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 131,
+        "collisions": 52,
+        "zone": 1,
+        "timeouts": 16,
+        "reached_blocked": 40,
+        "reached_open": 91,
+        "mean_time_s": 24.66641221374046
+      }
+    },
+    "hybrid_course": {
+      "validation": {
+        "episodes": 200,
+        "reached": 119,
+        "collisions": 69,
+        "zone": 2,
+        "timeouts": 10,
+        "reached_blocked": 26,
+        "reached_open": 93,
+        "mean_time_s": 22.462184873949578,
+        "handovers": 26,
+        "learned_fraction": 0.01477598695750872
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 116,
+        "collisions": 69,
+        "zone": 3,
+        "timeouts": 12,
+        "reached_blocked": 22,
+        "reached_open": 94,
+        "mean_time_s": 21.37068965517241,
+        "handovers": 12,
+        "learned_fraction": 0.005667160935183116
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 123,
+        "collisions": 63,
+        "zone": 4,
+        "timeouts": 10,
+        "reached_blocked": 30,
+        "reached_open": 93,
+        "mean_time_s": 23.17235772357724,
+        "handovers": 109,
+        "learned_fraction": 0.06165613836808008
+      }
+    },
+    "hybrid": {
+      "validation": {
+        "episodes": 200,
+        "reached": 127,
+        "collisions": 49,
+        "zone": 2,
+        "timeouts": 22,
+        "reached_blocked": 35,
+        "reached_open": 92,
+        "mean_time_s": 23.206299212598424,
+        "handovers": 408,
+        "learned_fraction": 0.21467137269865497
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 120,
+        "collisions": 49,
+        "zone": 2,
+        "timeouts": 29,
+        "reached_blocked": 24,
+        "reached_open": 96,
+        "mean_time_s": 21.72583333333333,
+        "handovers": 482,
+        "learned_fraction": 0.25724349505737987
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 127,
+        "collisions": 56,
+        "zone": 2,
+        "timeouts": 15,
+        "reached_blocked": 38,
+        "reached_open": 89,
+        "mean_time_s": 23.60629921259843,
+        "handovers": 730,
+        "learned_fraction": 0.39960768928991763
+      }
+    }
+  },
+  "pso_rust": {
+    "alone": {
+      "validation": {
+        "episodes": 200,
+        "reached": 109,
+        "collisions": 13,
+        "zone": 0,
+        "timeouts": 78,
+        "reached_blocked": 20,
+        "reached_open": 89,
+        "mean_time_s": 23.63302752293578
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 104,
+        "collisions": 1,
+        "zone": 0,
+        "timeouts": 95,
+        "reached_blocked": 12,
+        "reached_open": 92,
+        "mean_time_s": 20.19423076923077
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 116,
+        "collisions": 70,
+        "zone": 3,
+        "timeouts": 11,
+        "reached_blocked": 27,
+        "reached_open": 89,
+        "mean_time_s": 26.495689655172413
+      }
+    },
+    "hybrid_course": {
+      "validation": {
+        "episodes": 200,
+        "reached": 119,
+        "collisions": 67,
+        "zone": 4,
+        "timeouts": 10,
+        "reached_blocked": 26,
+        "reached_open": 93,
+        "mean_time_s": 22.462184873949578,
+        "handovers": 52,
+        "learned_fraction": 0.03151833518537226
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 116,
+        "collisions": 66,
+        "zone": 3,
+        "timeouts": 15,
+        "reached_blocked": 22,
+        "reached_open": 94,
+        "mean_time_s": 21.382758620689653,
+        "handovers": 54,
+        "learned_fraction": 0.03204856699138783
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 123,
+        "collisions": 66,
+        "zone": 5,
+        "timeouts": 6,
+        "reached_blocked": 30,
+        "reached_open": 93,
+        "mean_time_s": 23.28211382113821,
+        "handovers": 40,
+        "learned_fraction": 0.021999916981445353
+      }
+    },
+    "hybrid": {
+      "validation": {
+        "episodes": 200,
+        "reached": 121,
+        "collisions": 53,
+        "zone": 2,
+        "timeouts": 24,
+        "reached_blocked": 27,
+        "reached_open": 94,
+        "mean_time_s": 23.145454545454548,
+        "handovers": 855,
+        "learned_fraction": 0.38771395148380744
+      },
+      "test": {
+        "episodes": 200,
+        "reached": 115,
+        "collisions": 45,
+        "zone": 3,
+        "timeouts": 37,
+        "reached_blocked": 18,
+        "reached_open": 97,
+        "mean_time_s": 21.985217391304346,
+        "handovers": 1051,
+        "learned_fraction": 0.4500993406087132
+      },
+      "disturbed": {
+        "episodes": 200,
+        "reached": 120,
+        "collisions": 72,
+        "zone": 3,
+        "timeouts": 5,
+        "reached_blocked": 28,
+        "reached_open": 92,
+        "mean_time_s": 24.135833333333334,
+        "handovers": 790,
+        "learned_fraction": 0.4371030728570865
+      }
+    }
+  }
+}

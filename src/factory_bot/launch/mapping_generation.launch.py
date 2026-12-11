@@ -10,18 +10,20 @@ from launch_ros.event_handlers import OnStateTransition
 from launch_ros.events.lifecycle import ChangeState
 from lifecycle_msgs.msg import Transition
 from factory_bot.map_catalog import robot_options
+from factory_bot.mapping_data import MAPPING_BACKENDS, MODES
 
 
 def launch_setup(context,*args,**kwargs):
     import json
     get=lambda key:LaunchConfiguration(key).perform(context)
     mode=get('mode')
-    if mode not in ('slam','ogm','slam_ogm','compare'):raise ValueError('Unknown mapping mode')
+    backend=LaunchConfiguration('backend',default='toolbox').perform(context)
+    if mode not in MODES or backend not in MAPPING_BACKENDS:raise ValueError('Unknown mapping mode or implementation')
     anchor=robot_options(json.dumps({'robot1':json.loads(get('anchor'))}),['robot1'],'poses')['robot1']
     engine=Node(package='factory_bot',executable='mapping_engine',name='engine',namespace='mapping',
-        output='screen',parameters=[{'use_sim_time':True,'mode':mode,'anchor':anchor,
+        output='screen',parameters=[{'use_sim_time':True,'mode':mode,'backend':backend,'anchor':anchor,
             'session_id':get('session_id'),'session_dir':get('session_dir')}])
-    if mode=='ogm':return [engine]
+    if mode=='ogm' or backend!='toolbox':return [engine]
     share=get_package_share_directory('factory_bot')
     slam=LifecycleNode(package='slam_toolbox',executable='async_slam_toolbox_node',name='slam_toolbox',
         namespace='mapping',output='screen',parameters=[os.path.join(share,'config','slam_on_demand.yaml')],
@@ -35,5 +37,5 @@ def launch_setup(context,*args,**kwargs):
 
 def generate_launch_description():
     return LaunchDescription([DeclareLaunchArgument(k,default_value=v) for k,v in
-        {'mode':'slam','session_id':'','session_dir':'','anchor':'[0.0,0.0,0.0]'}.items()]
+        {'mode':'slam','backend':'toolbox','session_id':'','session_dir':'','anchor':'[0.0,0.0,0.0]'}.items()]
         +[OpaqueFunction(function=launch_setup)])

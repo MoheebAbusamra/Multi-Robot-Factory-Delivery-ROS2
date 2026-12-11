@@ -1,0 +1,151 @@
+[INFO] [launch]: All log files can be found below /home/ros/.ros/log/2026-11-29-15-44-57-549367-ros-VirtualBox-21069
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [map_server-1]: process started with pid [21075]
+[INFO] [lifecycle_manager-2]: process started with pid [21076]
+[INFO] [icp_localizer-3]: process started with pid [21077]
+[INFO] [navigator-4]: process started with pid [21078]
+[lifecycle_manager-2] [INFO] [1795959897.748758546] [lifecycle_manager_map]: Creating
+[lifecycle_manager-2] [INFO] [1795959897.755232404] [lifecycle_manager_map]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[map_server-1] [INFO] [1795959897.779033155] [map_server]: 
+[map_server-1] 	map_server lifecycle node launched. 
+[map_server-1] 	Waiting on external lifecycle transitions to activate
+[map_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[map_server-1] [INFO] [1795959897.780311141] [map_server]: Creating
+[lifecycle_manager-2] [INFO] [1795959897.784556801] [lifecycle_manager_map]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-2] [INFO] [1795959897.784636691] [lifecycle_manager_map]: [34m[1mConfiguring map_server[0m[0m
+[icp_localizer-3] [INFO] [1795959898.197779091] [robot1.icp_localizer]: robot1: map /home/ros/RoboticsProjectAI/install/factory_bot/share/factory_bot/maps/factory_map.yaml loaded, 19464 wall cells
+[icp_localizer-3] [INFO] [1795959898.250334601] [robot1.icp_localizer]: robot1: starting at map (0.0, 0.0, 0.0)
+[navigator-4] [INFO] [1795959898.327738089] [robot1.navigator]: robot1: navigator ready, map /home/ros/RoboticsProjectAI/install/factory_bot/share/factory_bot/maps/factory_map.yaml (send a goal to /robot1/goto)
+[map_server-1] [INFO] [1795959898.539972482] [map_server]: Configuring
+[map_server-1] [INFO] [1795959898.540582851] [map_io]: Loading yaml file: /home/ros/RoboticsProjectAI/install/factory_bot/share/factory_bot/maps/factory_map.yaml
+[map_server-1] [INFO] [1795959898.541010439] [map_io]: resolution: 0.05
+[map_server-1] [INFO] [1795959898.541131821] [map_io]: origin[0]: -1.3
+[map_server-1] [INFO] [1795959898.541139204] [map_io]: origin[1]: -1.3
+[map_server-1] [INFO] [1795959898.541141916] [map_io]: origin[2]: 0
+[map_server-1] [INFO] [1795959898.541144492] [map_io]: free_thresh: 0.196
+[map_server-1] [INFO] [1795959898.541146505] [map_io]: occupied_thresh: 0.65
+[map_server-1] [INFO] [1795959898.541149424] [map_io]: mode: trinary
+[map_server-1] [INFO] [1795959898.541152178] [map_io]: negate: 0
+[map_server-1] [INFO] [1795959898.541315562] [map_io]: Loading image_file: /home/ros/RoboticsProjectAI/install/factory_bot/share/factory_bot/maps/factory_map.pgm
+[map_server-1] [INFO] [1795959898.543721437] [map_io]: Read map /home/ros/RoboticsProjectAI/install/factory_bot/share/factory_bot/maps/factory_map.pgm: 332 X 292 map @ 0.05 m/cell
+[lifecycle_manager-2] [INFO] [1795959898.569049407] [lifecycle_manager_map]: [34m[1mActivating map_server[0m[0m
+[map_server-1] [INFO] [1795959898.569422170] [map_server]: Activating
+[map_server-1] [INFO] [1795959898.569593196] [map_server]: Creating bond (map_server) to lifecycle manager.
+[lifecycle_manager-2] [INFO] [1795959898.579272764] [lifecycle_manager_map]: [34m[1mManaged nodes are active[0m[0m
+[icp_localizer-3] [INFO] [1795959900.137168659] [robot1.icp_localizer]: robot1: ICP accepted 8/8 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795959905.158806964] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795959910.154598674] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795959915.155628876] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[navigator-4] [INFO] [1795959919.665386225] [robot1.navigator]: robot1: going to TOOL_CRIB with hybrid_ppo_c (planner-free): 4.56 m away in a straight line
+[icp_localizer-3] [INFO] [1795959920.154801508] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795959925.154761530] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795959930.155074713] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.028 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795959935.155001721] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.029 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795959959.024182600] [robot1.icp_localizer]: robot1: ICP accepted 24/24 scans, average fit 0.029 m, 100% of points on walls
+[navigator-4] [INFO] [1795959961.326686602] [robot1.navigator]: robot1: ARRIVED TOOL_CRIB in 22.8 s (goal error 0.1 m) (0 hand-overs, learned 0%)
+[navigator-4] [INFO] [1795959962.021187933] [robot1.navigator]: robot1: going to STORES with hybrid_ppo_c (planner-free): 5.41 m away in a straight line
+[icp_localizer-3] [INFO] [1795959964.023370201] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.029 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795959969.050342019] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795959974.089903600] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795959979.092276054] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795959984.089940790] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795959986.097720226] [robot1.navigator]: robot1: ARRIVED STORES in 24.0 s (goal error 0.108 m) (0 hand-overs, learned 0%)
+[navigator-4] [INFO] [1795959987.094513769] [robot1.navigator]: robot1: going to ASSEMBLY_A with hybrid_ppo_c (planner-free): 13.18 m away in a straight line
+[icp_localizer-3] [INFO] [1795959989.090833783] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795959993.242206966] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 1)
+[navigator-4] [WARN] [1795959993.839788029] [robot1.navigator]: robot1: obstacle 0.31 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795959994.091097663] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [WARN] [1795959996.040189768] [robot1.navigator]: robot1: obstacle 1.62 m ahead - holding forward motion
+[navigator-4] [INFO] [1795959998.138727625] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 2)
+[navigator-4] [WARN] [1795959998.840031033] [robot1.navigator]: robot1: obstacle 0.25 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795959999.094545182] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[navigator-4] [INFO] [1795960001.138857379] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 3)
+[icp_localizer-3] [INFO] [1795960004.089403934] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795960004.339294164] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 4)
+[icp_localizer-3] [INFO] [1795960009.114714441] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960014.115841115] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[navigator-4] [INFO] [1795960076.832888251] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 5)
+[icp_localizer-3] [INFO] [1795960078.084354958] [robot1.icp_localizer]: robot1: ICP accepted 24/24 scans, average fit 0.031 m, 100% of points on walls
+[navigator-4] [INFO] [1795960079.833630499] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 6)
+[navigator-4] [INFO] [1795960082.932387740] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 7)
+[icp_localizer-3] [INFO] [1795960083.082263165] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[navigator-4] [WARN] [1795960084.237331877] [robot1.navigator]: robot1: obstacle 0.34 m ahead - holding forward motion
+[navigator-4] [INFO] [1795960085.955731524] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 8)
+[navigator-4] [WARN] [1795960086.684474463] [robot1.navigator]: robot1: obstacle 1.58 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795960088.135405845] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[navigator-4] [INFO] [1795960088.988617896] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 9)
+[navigator-4] [WARN] [1795960091.008031853] [robot1.navigator]: robot1: obstacle 2.80 m ahead - holding forward motion
+[navigator-4] [INFO] [1795960092.055987856] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 10)
+[icp_localizer-3] [INFO] [1795960093.208843778] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.030 m, 100% of points on walls
+[navigator-4] [INFO] [1795960097.180491415] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 11)
+[icp_localizer-3] [INFO] [1795960098.229849727] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.030 m, 100% of points on walls
+[navigator-4] [INFO] [1795960100.181440501] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 12)
+[icp_localizer-3] [INFO] [1795960103.261013373] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.030 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960108.270823157] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.030 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960113.270548374] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960118.273588570] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960140.720792989] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960145.741789041] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960150.746127961] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960155.742156997] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.030 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960160.744019977] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960165.759409967] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960170.783244588] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.032 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960175.780888829] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.033 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960180.782311146] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.033 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960185.780322379] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.034 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960190.781734590] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.035 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960195.782266937] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960200.780524533] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.038 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960205.781738224] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.038 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960210.781336631] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.037 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960215.780677809] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.035 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960220.783288425] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.035 m, 100% of points on walls
+[navigator-4] [INFO] [1795960222.244870895] [robot1.navigator]: robot1: ARRIVED ASSEMBLY_A in 158.4 s (goal error 0.099 m) (12 hand-overs, learned 23%)
+[navigator-4] [INFO] [1795960222.785395219] [robot1.navigator]: robot1: going to ASSEMBLY_B with hybrid_ppo_c (planner-free): 6.28 m away in a straight line
+[icp_localizer-3] [INFO] [1795960225.780488860] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.035 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960230.780747408] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.036 m, 100% of points on walls
+[navigator-4] [INFO] [1795960233.230830985] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 1)
+[navigator-4] [WARN] [1795960233.731372885] [robot1.navigator]: robot1: obstacle 0.27 m ahead - holding forward motion
+[icp_localizer-3] [INFO] [1795960235.780941173] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.035 m, 100% of points on walls
+[navigator-4] [WARN] [1795960236.031858451] [robot1.navigator]: robot1: obstacle 0.34 m ahead - holding forward motion
+[navigator-4] [INFO] [1795960236.232748333] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 2)
+[navigator-4] [WARN] [1795960238.932867429] [robot1.navigator]: robot1: obstacle 0.21 m ahead - holding forward motion
+[navigator-4] [INFO] [1795960239.231410526] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 3)
+[icp_localizer-3] [INFO] [1795960240.780305626] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.035 m, 100% of points on walls
+[navigator-4] [INFO] [1795960242.231614297] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 4)
+[navigator-4] [INFO] [1795960245.230920586] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 5)
+[icp_localizer-3] [INFO] [1795960245.782239692] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.033 m, 100% of points on walls
+[navigator-4] [INFO] [1795960248.231939550] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 6)
+[icp_localizer-3] [INFO] [1795960250.780847024] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.030 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960318.861544626] [robot1.icp_localizer]: robot1: ICP accepted 22/22 scans, average fit 0.028 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960323.878467620] [robot1.icp_localizer]: robot1: ICP accepted 24/24 scans, average fit 0.027 m, 100% of points on walls
+[navigator-4] [INFO] [1795960328.550787401] [robot1.navigator]: robot1: ARRIVED ASSEMBLY_B in 42.7 s (goal error 0.105 m) (6 hand-overs, learned 43%)
+[icp_localizer-3] [INFO] [1795960328.883375539] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.027 m, 100% of points on walls
+[navigator-4] [INFO] [1795960329.382899625] [robot1.navigator]: robot1: going to HOME_1 with hybrid_ppo_c (planner-free): 14.28 m away in a straight line
+[icp_localizer-3] [INFO] [1795960333.880098568] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.027 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960338.877515871] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960343.878243686] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960382.676671102] [robot1.icp_localizer]: robot1: ICP accepted 24/24 scans, average fit 0.029 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960387.676266219] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.030 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960392.678483679] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[navigator-4] [INFO] [1795960396.826720556] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 1)
+[icp_localizer-3] [INFO] [1795960397.676890941] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[navigator-4] [INFO] [1795960401.726901649] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 2)
+[icp_localizer-3] [INFO] [1795960402.676206620] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[navigator-4] [INFO] [1795960406.126595595] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 3)
+[icp_localizer-3] [INFO] [1795960407.678015504] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.030 m, 100% of points on walls
+[navigator-4] [INFO] [1795960410.927503997] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 4)
+[icp_localizer-3] [INFO] [1795960412.676265223] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.030 m, 100% of points on walls
+[navigator-4] [INFO] [1795960415.075669648] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 5)
+[icp_localizer-3] [INFO] [1795960417.726396930] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.030 m, 100% of points on walls
+[navigator-4] [INFO] [1795960418.075412778] [robot1.navigator]: robot1: stalled in a tight spot - ppo_c takes over for 3 s (hand-over 6)
+[icp_localizer-3] [INFO] [1795960422.725357202] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.030 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960427.725303412] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960432.725101334] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.031 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960437.726526443] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.029 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960442.725248241] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.028 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960447.751426315] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.027 m, 100% of points on walls
+[icp_localizer-3] [INFO] [1795960452.752991029] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls
+[navigator-4] [INFO] [1795960456.898085868] [robot1.navigator]: robot1: ARRIVED HOME_1 in 93.6 s (goal error 0.12 m) (6 hand-overs, learned 20%)
+[icp_localizer-3] [INFO] [1795960457.809035682] [robot1.icp_localizer]: robot1: ICP accepted 25/25 scans, average fit 0.026 m, 100% of points on walls

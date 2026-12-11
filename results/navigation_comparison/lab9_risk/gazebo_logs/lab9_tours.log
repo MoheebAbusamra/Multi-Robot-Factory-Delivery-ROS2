@@ -1,0 +1,133 @@
+started sim and navigation
+localization ok 14:38:37
+=== gap 14:38:47
+goal        result    path m  time s  goal err  head err  track mean  track max  blocked  replans
+TOOL_CRIB   ARRIVED     4.56    22.9     0.104       5.6       0.061      0.159        0        0
+STORES      ARRIVED     5.41    23.9     0.114       1.1       0.092      0.138        0        0
+ASSEMBLY_A  ARRIVED    13.19   124.6     0.102       6.4       0.818      1.495        0        0
+ASSEMBLY_B  ARRIVED     6.27   149.6     0.105       5.7       0.350      0.464        0        0
+HOME_1      ARRIVED    14.28   100.8     0.119       5.8       0.535      1.503        0        0
+
+appended 5 rows to /home/ros/factory_ws/results/gazebo_nav.csv  - press Ctrl+C
+kernel CPU-stall messages during this tour: 0
+localization-lost warnings: 0
+hand-overs: 0
+ARRIVED TOOL_CRIB in 22.9 s (goal error 0.104 m) 
+ARRIVED STORES in 23.9 s (goal error 0.114 m) 
+ARRIVED ASSEMBLY_A in 124.6 s (goal error 0.102 m) 
+ARRIVED ASSEMBLY_B in 149.6 s (goal error 0.105 m) 
+ARRIVED HOME_1 in 100.8 s (goal error 0.119 m) 
+started sim and navigation
+localization ok 14:50:41
+=== hybrid_double_dqn 14:50:52
+goal        result    path m  time s  goal err  head err  track mean  track max  blocked  replans
+TOOL_CRIB   ARRIVED     4.56    23.2     0.106       5.6       0.061      0.163        0        0
+STORES      ARRIVED     5.41    24.0     0.110       0.3       0.091      0.136        0        0
+ASSEMBLY_A  ARRIVED    13.19   148.7     0.104       6.6       0.970      1.504        0        0
+ASSEMBLY_B  ARRIVED     6.26    36.9     0.105       5.9       0.239      0.676        0        0
+HOME_1      ARRIVED    14.28    94.6     0.116       5.5       0.494      1.837        0        0
+
+appended 5 rows to /home/ros/factory_ws/results/gazebo_nav.csv  - press Ctrl+C
+kernel CPU-stall messages during this tour: 0
+localization-lost warnings: 0
+hand-overs: 21
+ARRIVED TOOL_CRIB in 23.2 s (goal error 0.106 m) (0 hand-overs, learned 0%)
+ARRIVED STORES in 24.0 s (goal error 0.11 m) (0 hand-overs, learned 0%)
+ARRIVED ASSEMBLY_A in 148.7 s (goal error 0.104 m) (12 hand-overs, learned 25%)
+ARRIVED ASSEMBLY_B in 36.9 s (goal error 0.105 m) (3 hand-overs, learned 25%)
+ARRIVED HOME_1 in 94.6 s (goal error 0.116 m) (6 hand-overs, learned 20%)
+started sim and navigation
+localization ok 14:58:40
+=== hybrid_ppo 14:58:50
+goal        result    path m  time s  goal err  head err  track mean  track max  blocked  replans
+TOOL_CRIB   ARRIVED     4.55    24.2     0.104       5.5       0.061      0.166        0        0
+STORES      ARRIVED     5.41    23.9     0.115       1.3       0.091      0.136        0        0
+ASSEMBLY_A  ARRIVED    13.19   152.9     0.101       6.1       1.829      3.643       11        0
+ASSEMBLY_B  ARRIVED     6.27   223.3     0.117       5.8       2.698      4.444       16        0
+HOME_1      TIMEOUT    14.18     0.0     0.000       0.0       0.000      0.000        0        0
+
+appended 5 rows to /home/ros/factory_ws/results/gazebo_nav.csv  - press Ctrl+C
+kernel CPU-stall messages during this tour: 0
+localization-lost warnings: 41
+hand-overs: 36
+ARRIVED TOOL_CRIB in 24.2 s (goal error 0.104 m) (0 hand-overs, learned 0%)
+ARRIVED STORES in 23.9 s (goal error 0.115 m) (0 hand-overs, learned 0%)
+ARRIVED ASSEMBLY_A in 152.9 s (goal error 0.101 m) (12 hand-overs, learned 24%)
+ARRIVED ASSEMBLY_B in 223.3 s (goal error 0.117 m) (12 hand-overs, learned 16%)
+started sim and navigation
+localization ok 15:18:40
+=== hybrid_pso 15:18:50
+goal        result    path m  time s  goal err  head err  track mean  track max  blocked  replans
+TOOL_CRIB   ARRIVED     4.55    22.8     0.101       5.7       0.062      0.164        0        0
+STORES      ARRIVED     5.40    23.9     0.112       1.3       0.092      0.138        0        0
+ASSEMBLY_A  ARRIVED    13.19   153.5     0.104       6.1       0.787      1.496        0        0
+ASSEMBLY_B  ARRIVED     6.27   203.0     0.105       5.6       0.373      0.524       52        0
+HOME_1      ARRIVED    14.29   114.9     0.118       5.6       0.720      1.515        0        0
+
+appended 5 rows to /home/ros/factory_ws/results/gazebo_nav.csv  - press Ctrl+C
+kernel CPU-stall messages during this tour: 0
+localization-lost warnings: 0
+hand-overs: 36
+ARRIVED TOOL_CRIB in 22.8 s (goal error 0.101 m) (0 hand-overs, learned 0%)
+ARRIVED STORES in 23.9 s (goal error 0.112 m) (0 hand-overs, learned 0%)
+ARRIVED ASSEMBLY_A in 153.5 s (goal error 0.104 m) (12 hand-overs, learned 24%)
+ARRIVED ASSEMBLY_B in 203.0 s (goal error 0.105 m) (12 hand-overs, learned 18%)
+ARRIVED HOME_1 in 114.9 s (goal error 0.118 m) (12 hand-overs, learned 32%)
+started sim and navigation
+localization ok 15:33:57
+=== hybrid_double_dqn_c 15:34:07
+goal        result    path m  time s  goal err  head err  track mean  track max  blocked  replans
+TOOL_CRIB   ARRIVED     4.56    22.8     0.105       5.7       0.060      0.161        0        0
+STORES      ARRIVED     5.41    23.9     0.114       1.0       0.091      0.136        0        0
+ASSEMBLY_A  ARRIVED    13.19   131.0     0.105       6.6       0.746      1.496        0        0
+ASSEMBLY_B  ARRIVED     6.27    37.6     0.109       5.6       0.274      0.772        0        0
+HOME_1      ARRIVED    14.28    90.0     0.121       5.8       0.506      1.803        0        0
+
+appended 5 rows to /home/ros/factory_ws/results/gazebo_nav.csv  - press Ctrl+C
+kernel CPU-stall messages during this tour: 0
+localization-lost warnings: 0
+hand-overs: 19
+ARRIVED TOOL_CRIB in 22.8 s (goal error 0.105 m) (0 hand-overs, learned 0%)
+ARRIVED STORES in 23.9 s (goal error 0.114 m) (0 hand-overs, learned 0%)
+ARRIVED ASSEMBLY_A in 131.0 s (goal error 0.105 m) (12 hand-overs, learned 28%)
+ARRIVED ASSEMBLY_B in 37.6 s (goal error 0.109 m) (3 hand-overs, learned 24%)
+ARRIVED HOME_1 in 90.0 s (goal error 0.121 m) (4 hand-overs, learned 14%)
+started sim and navigation
+localization ok 15:45:07
+=== hybrid_ppo_c 15:45:17
+goal        result    path m  time s  goal err  head err  track mean  track max  blocked  replans
+TOOL_CRIB   ARRIVED     4.56    22.8     0.100       5.3       0.060      0.163        0        0
+STORES      ARRIVED     5.41    24.0     0.108       0.1       0.089      0.133        0        0
+ASSEMBLY_A  ARRIVED    13.18   158.4     0.099       6.2       1.118      2.438        7        0
+ASSEMBLY_B  ARRIVED     6.28    42.7     0.105       5.6       0.241      0.682        4        0
+HOME_1      ARRIVED    14.28    93.6     0.120       5.3       0.555      1.871        0        0
+
+appended 5 rows to /home/ros/factory_ws/results/gazebo_nav.csv  - press Ctrl+C
+kernel CPU-stall messages during this tour: 0
+localization-lost warnings: 0
+hand-overs: 24
+ARRIVED TOOL_CRIB in 22.8 s (goal error 0.1 m) (0 hand-overs, learned 0%)
+ARRIVED STORES in 24.0 s (goal error 0.108 m) (0 hand-overs, learned 0%)
+ARRIVED ASSEMBLY_A in 158.4 s (goal error 0.099 m) (12 hand-overs, learned 23%)
+ARRIVED ASSEMBLY_B in 42.7 s (goal error 0.105 m) (6 hand-overs, learned 43%)
+ARRIVED HOME_1 in 93.6 s (goal error 0.12 m) (6 hand-overs, learned 20%)
+started sim and navigation
+localization ok 15:55:16
+=== hybrid_pso_c 15:55:26
+goal        result    path m  time s  goal err  head err  track mean  track max  blocked  replans
+TOOL_CRIB   ARRIVED     4.55    22.8     0.103       5.7       0.061      0.159        0        0
+STORES      ARRIVED     5.41    23.9     0.114       0.1       0.094      0.139        0        0
+ASSEMBLY_A  ARRIVED    13.18   155.2     0.102       6.3       0.789      1.493        0        0
+ASSEMBLY_B  ARRIVED     6.27   229.8     0.103       5.9       0.379      0.702       36        0
+HOME_1      ARRIVED    14.29   117.8     0.118       5.6       0.737      1.515        0        0
+
+appended 5 rows to /home/ros/factory_ws/results/gazebo_nav.csv  - press Ctrl+C
+kernel CPU-stall messages during this tour: 0
+localization-lost warnings: 0
+hand-overs: 36
+ARRIVED TOOL_CRIB in 22.8 s (goal error 0.103 m) (0 hand-overs, learned 0%)
+ARRIVED STORES in 23.9 s (goal error 0.114 m) (0 hand-overs, learned 0%)
+ARRIVED ASSEMBLY_A in 155.2 s (goal error 0.102 m) (12 hand-overs, learned 24%)
+ARRIVED ASSEMBLY_B in 229.8 s (goal error 0.103 m) (12 hand-overs, learned 16%)
+ARRIVED HOME_1 in 117.8 s (goal error 0.118 m) (12 hand-overs, learned 32%)
+ALLDONE

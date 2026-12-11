@@ -35,6 +35,7 @@ class Job:
     interrupted: int = 0             # times a robot dropped this job for an emergency
     distance_m: float = 0.0
     log: list = field(default_factory=list)
+    controller: str = ""             # navigation mode for this job's legs ("" = the fleet's setting)
 
     def sort_key(self):
         return (PRIORITY_RANK.get(self.priority, 9), self.created)

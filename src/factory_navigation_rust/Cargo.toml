@@ -1,0 +1,15 @@
+[package]
+name = "factory_navigation_rust"
+version = "0.1.0"
+edition = "2021"
+description = "Rust navigation policies (Double DQN, PPO and PSO) and their learners for the factory fleet"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3

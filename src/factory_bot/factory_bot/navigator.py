@@ -25,6 +25,16 @@ Step 14 - dynamic replanning: lidar points that are not on the saved map go into
   BLOCKED: after wait_before_replan seconds -> replan around it (retry every retry_period if no way round)
   New goal with no way round what the lidar sees right now (e.g. the other robot standing in a narrow
   aisle) -> keep the goal, stay BLOCKED and retry; it may move (Step 17: the traffic manager makes it move)
+Planner-free modes (controller double_dqn / ppo / pso, also _c / _rust; course Labs 7-9): no A* route
+  and no replanning. Every 0.1 s the policy sees 24 beams (all three lidars plus zone beams cast against
+  the restricted-zone rectangles), the goal's distance and bearing and the measured speed, and chooses
+  the command. The navigator keeps the lidar proximity stop (no forward motion closer than
+  stop_distance, no reversing without a clear rear scan) and gives up after blocked_timeout blocked or
+  mapless_timeout in all. /plan carries the straight line to the goal; the algorithm is reported as "none".
+  Lab 9 modes run the same way: gap (the course's classical gap following) and hybrid_<mode> (gap
+  following, with that policy taking over for 3 s whenever the robot has stalled in a tight spot or,
+  our one change to the course's rule, something is within 0.45 m at its front or sides); each
+  hand-over is logged and the goal's metrics include handovers and learned_fraction.
 Pose = TF map -> robotN/base_footprint (ICP correction + wheel odometry, Step 9).
 Ground truth is read ONLY to measure how well the robot did (goal error, cross-track), never to drive.
 """
@@ -49,6 +59,8 @@ from std_srvs.srv import Trigger
 from tf2_ros import Buffer, TransformException, TransformListener
 
 from factory_bot.controllers import make_follower, wrap
+from factory_bot import navigation_env
+from factory_bot.navigation_policies import POLICY_MODES, MaplessFollower
 from factory_bot.live_layer import LiveLayer
 from factory_bot.normal_obstacle_policy import NormalObstaclePolicy
 from factory_bot.motion_progress import MotionProgress
@@ -81,6 +93,7 @@ class Navigator(Node):
         self.declare_parameter("scan_timeout", 0.6)            # both scan streams must stay fresh
         self.declare_parameter("motion_stall_s", 3.0)          # commanded motion without pose progress
         self.declare_parameter("blocked_timeout", 30.0)       # s blocked with no way round -> give up
+        self.declare_parameter("mapless_timeout", 240.0)      # s a planner-free policy may take per goal
         self.declare_parameter("backup_reroutes", 3)
         self.declare_parameter("backup_progress_m", 0.05)
         self.declare_parameter("backup_distance", 0.30)
@@ -114,6 +127,9 @@ class Navigator(Node):
         with open(os.path.join(share, "config", "zones.yaml")) as f:
             zones = yaml.safe_load(f)["zones"]
         self.slow_speed = min([z.get("max_speed", 0.15) for z in zones.values() if z["rule"] == "slow"] or [0.15])
+        # Restricted zones as rectangles for the planner-free policies' zone beams (the lidar cannot see them).
+        self.zone_rects = [((z["x_min"], z["x_max"], z["y_min"], z["y_max"]), z["rule"]) for z in zones.values()
+                           if z["rule"] in ("forbidden", "authorized_only")]
 
         self.live = LiveLayer(self.grid, memory_s=get("live_memory_s"), max_range=get("live_range"))
         self.state, self.goal, self.follower = "IDLE", None, None
@@ -125,7 +141,7 @@ class Navigator(Node):
         self.front_dynamic_min = math.inf
         self.front_scan_at = -math.inf
         self.normal_obstacle = NormalObstaclePolicy(get("normal_obstacle_wait"))
-        self.front_scans = {name: {"min": math.inf, "dynamic": math.inf, "at": -math.inf}
+        self.front_scans = {name: {"min": math.inf, "dynamic": math.inf, "at": -math.inf, "msg": None}
                             for name in ("mapping", "safety")}
         self.detour_active = False
         self.last_command = (0.0, 0.0)
@@ -204,7 +220,7 @@ class Navigator(Node):
             pose, msg.ranges, msg.angle_min, msg.angle_increment, msg.range_min, msg.range_max,
             half_angle_deg=self.get("normal_front_angle_deg"),
             max_distance=self.get("dynamic_stop_distance"), laser_x=laser_x)
-        self.front_scans[source] = {"min": best, "dynamic": dynamic, "at": self.now()}
+        self.front_scans[source] = {"min": best, "dynamic": dynamic, "at": self.now(), "msg": msg}
         self.front_min = min(scan["min"] for scan in self.front_scans.values())
         self.front_dynamic_min = min(scan["dynamic"] for scan in self.front_scans.values())
         self.front_scan_at = min(scan["at"] for scan in self.front_scans.values())
@@ -288,7 +304,15 @@ class Navigator(Node):
     def start_goal(self, text, name=None):
         try:
             goal = self.parse_goal(text)
-        except (ValueError, json.JSONDecodeError) as e:
+            controller = goal["controller"]
+            mapless = controller in POLICY_MODES
+            follower = (MaplessFollower(controller, self.ctrl_settings) if mapless
+                        else make_follower(controller, self.ctrl_settings))
+            if mapless:
+                goal["algorithm"] = "none"        # planner-free: the policy gets no route at all
+            elif goal["algorithm"] not in ("astar", "dijkstra", "bfs"):
+                raise ValueError("unknown global routing algorithm")
+        except (ValueError, OSError, KeyError) as e:
             self.get_logger().error(f"{self.robot}: bad goal {text!r}: {e}")
             return
         if name:
@@ -302,6 +326,9 @@ class Navigator(Node):
         if self.backup.active:self.stop()
         self.backup.reset()
         goal["allow"] = self.grid.restricted_access(pose[:2], (goal["x"], goal["y"]))
+        if mapless:
+            self.start_mapless(goal, pose, follower)
+            return
         result = plan(self.live.overlay(self.now()), pose[:2], (goal["x"], goal["y"]), goal["algorithm"],
                       allow_restricted=goal["allow"])
         wait_for_way = False
@@ -321,7 +348,7 @@ class Navigator(Node):
             self.stop()
             return
         path = path_to_world(self.grid, result.path)
-        self.follower = make_follower(goal["controller"], self.ctrl_settings)
+        self.follower = follower
         if goal["speed"]:                         # emergency: drive faster (never above 0.45 m/s)
             self.follower.speed = min(float(goal["speed"]), 0.45)
         self.follower.set_path(path)
@@ -339,6 +366,27 @@ class Navigator(Node):
         self.get_logger().info(f"{self.robot}: going to {goal['name']} with {goal['algorithm']} + "
                                f"{goal['controller']}: {result.length_m:.2f} m route, "
                                f"{result.expanded} cells expanded in {result.time_ms:.0f} ms")
+
+    def start_mapless(self, goal, pose, follower):
+        """Planner-free goal (course Labs 7-9): no route, the policy steers from the fused lidar and
+        zone beams. /plan carries the straight line to the goal, for the traffic manager and the
+        dashboard; the metrics' cross-track error is measured from that line."""
+        follower.set_goal(pose, (goal["x"], goal["y"]))
+        if goal["speed"]:                         # emergency: drive faster (never above 0.45 m/s)
+            follower.speed = min(float(goal["speed"]), 0.45)
+        self.follower = follower
+        self.normal_obstacle = NormalObstaclePolicy(self.get("normal_obstacle_wait"))
+        self.motion_progress.reset()
+        self.detour_active = False
+        path, now = follower.path, self.now()
+        goal.update(mapless=True, plan_ms=0.0, expanded=0, path_m=round(math.dist(pose[:2], (goal["x"], goal["y"])), 2),
+                    replans=0, replan_ms=0.0, path=path, all_paths=[path], start_time=now, blocked_count=0,
+                    blocked_since=None, min_front=math.inf, truth_track=[], next_check=now, retry_at=0.0,
+                    traffic_wait_s=0.0)
+        self.goal, self.state = goal, "DRIVING"
+        self.publish_plan(path)
+        self.get_logger().info(f"{self.robot}: going to {goal['name']} with {goal['controller']} (planner-free): "
+                               f"{goal['path_m']:.2f} m away in a straight line")
 
     # ------------------------------------------------------------------ traffic (Step 17)
     def on_traffic(self, msg):
@@ -530,6 +578,9 @@ class Navigator(Node):
             self.get_logger().warn(f"{self.robot}: waiting for fresh mapping and safety scans",
                                    throttle_duration_sec=3.0)
             return
+        if g.get("mapless"):                      # planner-free modes: no replanning or backup recovery
+            self.drive_mapless(pose, now)
+            return
         self.backup.resume(now)
         if self.normal_obstacle_mode() and 0<=now-self.odom_at<=self.get("scan_timeout"):
             self.backup.observe_forward(pose,self.odom_pose,(g["x"],g["y"]),self.last_command[0])
@@ -556,7 +607,8 @@ class Navigator(Node):
         if self.state == "ALIGNING":
             self.align(pose)
             return
-        v, w, done = self.follower.step(pose, 0.05, speed_limit=self.speed_limit(pose))
+        limit = self.speed_limit(pose)
+        v, w, done = self.follower.step(pose, 0.05, speed_limit=limit)
         if done:
             self.state = "ALIGNING"
             self.stop()
@@ -586,6 +638,79 @@ class Navigator(Node):
                 self.replan("obstacle on the route ahead")
         if self.state == "BLOCKED" and not self.detour_active:
             self.get_logger().info(f"{self.robot}: path clear again - continuing")
+            self.state = "DRIVING"
+            g["blocked_since"] = None
+        self.drive(v, w)
+
+    # ------------------------------------------------------------------ planner-free modes
+    def policy_beams(self, pose):
+        """The 24 observation beams: every fresh lidar return (360-degree mapping scan, low front and
+        rear safety scans) moved to the mapping laser and reduced to sector minima, combined with
+        zone beams cast against the restricted-zone rectangles. A zone the goal or start lies in
+        (restricted_access) is left out, so the robot may drive in or out of it."""
+        fresh = lambda stamp: 0 <= self.now() - stamp <= self.get("scan_timeout")   # noqa: E731
+        scans = []
+        for source, mount_x in (("mapping", navigation_env.LASER_X), ("safety", self.get("obstacle_laser_x"))):
+            msg = self.front_scans[source]["msg"]
+            if msg is not None and fresh(self.front_scans[source]["at"]):
+                scans.append((msg.ranges, msg.angle_min, msg.angle_increment, msg.range_min, msg.range_max,
+                              mount_x, 0.0))
+        if self.rear_scan is not None and fresh(self.rear_scan_at):
+            msg = self.rear_scan
+            scans.append((msg.ranges, msg.angle_min, msg.angle_increment, msg.range_min, msg.range_max,
+                          -0.205, math.pi))
+        zones = [rect for rect, rule in self.zone_rects if rule == "forbidden" or not self.goal["allow"]]
+        return np.minimum(navigation_env.scan_beams(scans), navigation_env.zone_beams(pose, zones))
+
+    def rear_blocked(self):
+        """Reverse only with a fresh rear scan showing nothing within 0.30 m behind."""
+        if self.rear_scan is None or not 0 <= self.now() - self.rear_scan_at <= self.get("scan_timeout"):
+            return True
+        msg = self.rear_scan
+        for i, rng in enumerate(msg.ranges):
+            if abs(wrap(msg.angle_min + i * msg.angle_increment)) <= math.radians(60) and \
+                    msg.range_min < rng < 0.30:
+                return True
+        return False
+
+    def drive_mapless(self, pose, now):
+        """One cycle of a planner-free mode. The policy decides from its observation; the navigator
+        keeps the conservative lidar proximity check of the course's policy_driver: no forward motion
+        with something closer than stop_distance in front (turning stays possible), no reversing
+        without a clear rear scan, and FAILED after blocked_timeout blocked or mapless_timeout in all."""
+        g = self.goal
+        g["min_front"] = min(g["min_front"], self.front_min)
+        if self.state == "ALIGNING":
+            self.align(pose)
+            return
+        if now - g["start_time"] > self.get("mapless_timeout"):
+            self.finish("FAILED", reason="planner-free policy did not reach the goal in time")
+            return
+        fresh_odom = 0 <= now - self.odom_at <= self.get("scan_timeout")
+        velocity = self.odom_velocity if fresh_odom else (0.0, 0.0)
+        v, w, done = self.follower.step(pose, self.policy_beams(pose), velocity, now, self.speed_limit(pose))
+        stats = self.follower.stats()
+        if stats and stats["handovers"] > g.get("handovers", 0):     # Lab 9 hybrid: learned policy takes over
+            g["handovers"] = stats["handovers"]
+            self.get_logger().info(f"{self.robot}: stalled or close to an obstacle - {self.follower.policy.mode} "
+                                   f"takes over for 3 s (hand-over {stats['handovers']})")
+        if done:
+            self.state = "ALIGNING"
+            self.stop()
+            return
+        if (v > 0.0 and self.front_min < self.get("stop_distance")) or (v < 0.0 and self.rear_blocked()):
+            v = 0.0
+            if self.state != "BLOCKED":
+                self.state = "BLOCKED"
+                if g["blocked_since"] is None:
+                    g["blocked_since"] = now
+                    g["blocked_count"] += 1
+                self.get_logger().warn(f"{self.robot}: obstacle {self.front_min:.2f} m ahead - holding "
+                                       f"forward motion", throttle_duration_sec=2.0)
+            elif self.blocked_expired(now):
+                self.finish("FAILED", reason="blocked too long")
+                return
+        elif self.state == "BLOCKED":
             self.state = "DRIVING"
             g["blocked_since"] = None
         self.drive(v, w)
@@ -677,6 +802,10 @@ class Navigator(Node):
             g["cross_track_mean_m"], g["cross_track_max_m"] = round(float(ct.mean()), 3), round(float(ct.max()), 3)
             g["driven_m"] = round(float(np.sum(np.linalg.norm(np.diff(track[:, :2], axis=0), axis=1))), 2)
         g["min_front_m"] = round(g["min_front"], 2) if math.isfinite(g["min_front"]) else None
+        stats = getattr(self.follower, "stats", lambda: None)() if g.get("mapless") else None
+        if stats:                                 # Lab 9 hybrid
+            g["handovers"], g["learned_fraction"] = stats["handovers"], stats["learned_fraction"]
+            reason = f"{reason} ({stats['handovers']} hand-overs, learned {stats['learned_fraction']:.0%})".strip()
         self.get_logger().info(f"{self.robot}: {state} {g['name']} in {g['travel_s']} s "
                                f"(goal error {g.get('goal_error_m')} m) {reason}")
         self.publish_status()
@@ -711,7 +840,7 @@ class Navigator(Node):
             keep = ("seq", "name", "algorithm", "controller", "plan_ms", "expanded", "path_m", "travel_s",
                     "driven_m", "goal_error_m", "heading_error_deg", "cross_track_mean_m",
                     "cross_track_max_m", "min_front_m", "blocked_count", "replans", "replan_ms", "traffic_wait_s",
-                    "reason")
+                    "reason", "handovers", "learned_fraction")
             out["goal"] = {k: self.goal.get(k) for k in keep if k in self.goal}
         self.status_pub.publish(String(data=json.dumps(out)))
 

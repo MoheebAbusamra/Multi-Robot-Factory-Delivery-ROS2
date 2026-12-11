@@ -42,17 +42,20 @@ def test_rebrand_and_existing_dispatch_camera_queue_are_preserved(window):
     assert w.active_table.item(0,7).text()=='Pure pursuit'
 
 
-def test_settings_dialog_sends_parameters_and_does_not_replace_active_routes(window):
+@pytest.mark.parametrize('mode', ['pid', 'double_dqn', 'ppo', 'pso', 'double_dqn_c', 'ppo_c', 'pso_c',
+                                  'double_dqn_rust', 'ppo_rust', 'pso_rust', 'gap', 'hybrid_ppo_c',
+                                  'double_dqn_tuned', 'ppo_c_tuned', 'double_dqn_rust_tuned', 'hybrid_ppo_rust_tuned'])
+def test_settings_dialog_sends_parameters_and_does_not_replace_active_routes(window, mode):
     app,w,bridge=window;checked=[]
     def choose():
         d=QApplication.activeModalWidget()
         a=d.findChild(QComboBox,'navigation_algorithm');c=d.findChild(QComboBox,'navigation_controller')
-        a.setCurrentIndex(a.findData('dijkstra'));c.setCurrentIndex(c.findData('pid'))
+        a.setCurrentIndex(a.findData('dijkstra'));c.setCurrentIndex(c.findData(mode))
         apply=d.findChild(QPushButton,'apply_navigation');checked.append(apply.isEnabled());apply.click()
         d.accept()
     QTimer.singleShot(30,choose);w.navigation_dialog()
     assert checked==[True]
-    assert bridge.requests==[('navigation_settings',{'algorithm':'dijkstra','controller':'pid'})]
+    assert bridge.requests==[('navigation_settings',{'algorithm':'dijkstra','controller':mode})]
     assert w.active_table.item(0,6).text()=='A*'  # current route telemetry stays authoritative
 
 

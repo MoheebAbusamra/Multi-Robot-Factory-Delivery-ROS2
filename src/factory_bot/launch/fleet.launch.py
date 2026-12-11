@@ -47,7 +47,7 @@ def generate_launch_description():
         DeclareLaunchArgument("robots", default_value="robot1,robot2"),
         DeclareLaunchArgument("map", default_value=default_map,
                               description="Saved map YAML shared by allocation, traffic and navigation"),
-        DeclareLaunchArgument("controller", default_value="pure_pursuit", description="pid or pure_pursuit"),
+        DeclareLaunchArgument("controller", default_value="pure_pursuit", description="pid, pure_pursuit or a planner-free mode such as ppo_c or ppo_c_tuned (navigation_policies.POLICY_MODES)"),
         DeclareLaunchArgument("algorithm", default_value="astar", description="astar, dijkstra or bfs"),
         DeclareLaunchArgument("allocation", default_value="greedy", description="greedy or optimal"),
         DeclareLaunchArgument("traffic", default_value="true", description="traffic rules on/off"),
