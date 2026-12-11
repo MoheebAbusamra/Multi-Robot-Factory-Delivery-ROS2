@@ -10,9 +10,23 @@ You give the system delivery jobs ("take a part from STORES to ASSEMBLY_A"). A f
 
 A traffic manager keeps the two robots from blocking each other. Emergencies jump the queue. Everything can be watched and controlled from a desktop dashboard.
 
-The dashboard offers Normal navigation (A\*/Dijkstra/BFS route + Pure Pursuit/PID) and three planner-free modes in the style of the course's Labs 7-9: Double DQN, PPO and Particle Swarm Optimization steer straight from the lidar (plus "zone beams" for the restricted zones) to the goal, with no route, each in Python, C and Rust versions. Lab 9's hybrid is there too: gap following drives, and the learned policy takes over when the robot is stuck or close to an obstacle. Mapping runs in Python, C or legacy SLAM Toolbox. See [setup, test steps and benchmark results](docs/navigation-mapping-modes.md).
+The dashboard offers Normal navigation (A\*/Dijkstra/BFS route + Pure Pursuit/PID) and three planner-free modes in the style of the course's Labs 7-9: Double DQN, PPO and Particle Swarm Optimization steer straight from the lidar (plus "zone beams" for the restricted zones) to the goal, with no route, each in Python, C and Rust versions. Lab 9's hybrid is there too: gap following drives, and the learned policy takes over when the robot is stuck or close to an obstacle. Mapping runs in Python, C or legacy SLAM Toolbox. See [setup, test steps and benchmark results](docs/phase2/navigation-mapping-modes.md).
 
 Everything runs inside ROS 2 and Gazebo; there is no standalone simulator.
+
+## The project in two phases
+
+| | Phase 1: classical fleet | Phase 2: learned navigation |
+|---|---|---|
+| **Question** | Can two robots map the factory, localise, plan and deliver jobs safely together? | Can a policy learned from lidar alone drive to a goal, and how do Double DQN and PPO compare? |
+| **Methods** | Mapping (SLAM, OGM), ICP localisation, A\*/Dijkstra/BFS, Pure Pursuit/PID, fleet and traffic managers, dashboard | Double DQN, PPO and PSO in Python, C and Rust; gap-following hybrid; three scenarios (static, dynamic, emergency); 5-seed study; PSO hyperparameter tuning; mapping and SLAM in C |
+| **Main code** | `src/factory_bot/factory_bot/` (all modules not listed for Phase 2) | `navigation_env.py`, `navigation_arenas.py`, `navigation_policies.py`, `navigation_hybrid.py`, `native_navigation.py`, `train_navigation.py`, `tune_navigation.py`, `seed_study.py`, `factory_scenarios.py`, `benchmark_navigation.py`, `native_mapping.py`, `benchmark_mapping.py`, `slam.py`; packages `factory_navigation_c`, `factory_navigation_rust`, `factory_mapping_c` |
+| **Trained models** | none | `src/factory_bot/config/*.npz`, `*.zip` |
+| **Docs** | this README | [`docs/phase2/rl-scenarios.md`](docs/phase2/rl-scenarios.md) (method and results), [`docs/phase2/navigation-mapping-modes.md`](docs/phase2/navigation-mapping-modes.md) (modes, mapping, benchmarks) |
+| **Results** | [`results/phase1/`](results/phase1/) | [`results/phase2/`](results/phase2/) |
+| **Scripts** | [`scripts/phase1/`](scripts/phase1/): factory and asset generation (authoring only) | [`scripts/phase2/`](scripts/phase2/): Gazebo scenario runs, model switching, videos |
+
+Both phases share one ROS 2 workspace and one launch: Phase 2's modes are extra choices in the same navigator and dashboard. [`docs/sources.md`](docs/sources.md) lists the code adapted from the course material.
 
 ---
 
@@ -394,7 +408,12 @@ Always stop the previous run before starting a new one.
 
 ## 10. Where results are saved
 
-All files go to `~/factory_ws/results/`.
+The tools write to `~/factory_ws/results/`, which git ignores, so a new run never overwrites the results kept in the repository. The results kept in the repository are sorted by phase:
+
+- [`results/phase1/`](results/phase1/): planner and tracking benchmarks, the planning grid picture, Gazebo navigation and delivery records, mapping and localisation checks.
+- [`results/phase2/`](results/phase2/): `navigation_comparison/` (arenas, backends, hybrid, Gazebo tours), `seed_study/`, `tuning/` and `tuning_double_dqn/`, `factory_scenarios/`, `gazebo_scenarios/`. Phase 2 tools write straight into `~/factory_ws/results/phase2/`.
+
+Files the Phase 1 tools write:
 
 | File | Written by | Contents |
 |---|---|---|
@@ -407,7 +426,7 @@ All files go to `~/factory_ws/results/`.
 | `tracking_benchmark.csv`, `tracking_example.png` | `track_benchmark` | PID and Pure Pursuit (on the A* route) and the planner-free modes (no route) on every station pair |
 | `planning_grid.png` | `show_grid` | Picture of the planning grid |
 
-> Some result files already in the repository were recorded on an earlier version of the factory layout. Re-run the tools to get numbers for the current layout.
+> Some Phase 1 result files were recorded on an earlier version of the factory layout. Re-run the tools to get numbers for the current layout.
 
 ---
 
@@ -454,30 +473,29 @@ fleet_manager --/fleet/state--> dashboard, traffic_manager, cargo_manager
 
 ```text
 factory_ws/
-├── run.sh                 # start the complete demo
-├── env.sh                 # source this in every terminal
-├── stop_all.sh            # emergency cleanup of leftover processes
-├── results/               # CSV results and pictures (see section 10)
-├── scripts/               # factory generation and asset-building scripts (authoring only)
-├── bags/                  # recorded sensor data from earlier mapping runs
-└── src/factory_bot/
-    ├── factory_bot/       # all Python nodes and algorithms
-    │   ├── navigator.py, planners.py, planning_grid.py, controllers.py
-    │   ├── icp.py, icp_localizer.py, live_layer.py, normal_obstacle_policy.py
-    │   ├── motion_progress.py, backup_recovery.py
-    │   ├── fleet_manager.py, scheduler.py, traffic.py, traffic_manager.py
-    │   ├── obstacle_mover.py, cargo_manager.py, pallet_placement.py
-    │   ├── map_coordinator.py, mapping_engine.py, ogm.py, ogm_mapper.py
-    │   ├── dashboard*.py
-    │   └── send_job.py, call_emergency.py, nav_test.py, loc_check.py, ...
-    ├── launch/            # demo, fleet_sim, fleet, navigation, localization, mapping ...
-    ├── config/            # stations, zones, obstacles, cargo, controllers, SLAM settings
-    ├── urdf/              # robot description (xacro)
-    ├── worlds/            # factory.sdf
-    ├── maps/              # factory_map.yaml/.pgm (default map)
-    ├── models/            # factory, robot, cargo and dashboard assets
-    ├── rviz/              # RViz layouts
-    └── test/              # unit tests
+├── README.md              # this guide
+├── run.sh  env.sh  stop_all.sh   # start the demo, set up a terminal, clean up processes
+├── docs/
+│   ├── phase2/            # learned navigation: method, results, modes and benchmarks
+│   └── sources.md         # code adapted from the course material
+├── results/
+│   ├── phase1/            # classical fleet: benchmarks, Gazebo runs, mapping checks
+│   └── phase2/            # learned navigation: arenas, seed study, tuning, scenarios, Gazebo runs
+├── scripts/
+│   ├── phase1/            # factory and asset generation (authoring only)
+│   └── phase2/            # Gazebo scenario runs, model switching, videos
+├── bags/                  # the mapping recording used to build the factory map
+└── src/
+    ├── factory_bot/       # the ROS 2 package (both phases)
+    │   ├── factory_bot/   # Python nodes and algorithms; Phase 2 modules are listed above
+    │   ├── launch/        # demo, fleet_sim, fleet, navigation, localization, mapping ...
+    │   ├── config/        # stations, zones, obstacles, controllers, SLAM settings; Phase 2 models (*.npz, *.zip)
+    │   ├── urdf/  worlds/  maps/  rviz/
+    │   ├── models/        # factory, robot, cargo and dashboard assets, with their licence files
+    │   └── test/          # unit tests
+    ├── factory_mapping_c/        # Phase 2: occupancy grid and SLAM in C
+    ├── factory_navigation_c/     # Phase 2: simulator, networks, PSO and learners in C
+    └── factory_navigation_rust/  # Phase 2: the same in Rust
 ```
 
 ---

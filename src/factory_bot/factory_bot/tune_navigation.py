@@ -1,4 +1,4 @@
-"""Particle swarm tuning of three settings of Double DQN or PPO (docs/rl-scenarios.md, Tuning).
+"""Particle swarm tuning of three settings of Double DQN or PPO (docs/phase2/rl-scenarios.md, Tuning).
 
 The swarm searches, for PPO, the Adam learning rate, the clip range and the entropy coefficient; for
 Double DQN, the Adam learning rate, the exploration fraction (the share of training over which
@@ -15,8 +15,8 @@ also scores the untuned learner on the same validation episodes and seeds. All e
 iteration run in parallel. Every finished evaluation is stored, so an interrupted run resumes
 where it stopped.
 
-  python3 -m factory_bot.tune_navigation --algorithm ppo          # -> ~/factory_ws/results/tuning/
-  python3 -m factory_bot.tune_navigation --algorithm double_dqn   # -> ~/factory_ws/results/tuning_double_dqn/
+  python3 -m factory_bot.tune_navigation --algorithm ppo          # -> ~/factory_ws/results/phase2/tuning/
+  python3 -m factory_bot.tune_navigation --algorithm double_dqn   # -> ~/factory_ws/results/phase2/tuning_double_dqn/
 """
 import argparse
 import json
@@ -28,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 
-RESULTS = Path(os.path.expanduser('~/factory_ws/results'))
+RESULTS = Path(os.path.expanduser('~/factory_ws/results/phase2'))
 OUT = {'ppo': RESULTS / 'tuning', 'double_dqn': RESULTS / 'tuning_double_dqn'}
 # (name, low, high, searched in log10)
 SPACES = {
@@ -149,7 +149,7 @@ def main():
     ap.add_argument('--iterations', type=int, default=6)
     ap.add_argument('--workers', type=int, default=16)
     ap.add_argument('--steps', type=int, default=STEPS)
-    ap.add_argument('--out', type=Path, help='default: ~/factory_ws/results/tuning (PPO) or tuning_double_dqn')
+    ap.add_argument('--out', type=Path, help='default: ~/factory_ws/results/phase2/tuning (PPO) or tuning_double_dqn')
     a = ap.parse_args()
     run(a.algorithm, a.out or OUT[a.algorithm], a.particles, a.iterations, a.workers, a.steps)
 

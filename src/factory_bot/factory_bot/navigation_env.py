@@ -369,7 +369,7 @@ def evaluation_episodes(seeds, per_arena=20):
 
 def emergency_schedule(seeds, episodes):
     """Scenario S3's fixed schedule for evaluation_episodes(seeds, ...): (switch step, emergency
-    goal) per episode, the same for every policy and backend (docs/rl-scenarios.md)."""
+    goal) per episode, the same for every policy and backend (docs/phase2/rl-scenarios.md)."""
     pairs = arenas.packed(tuple(seeds), 'emergency')['pairs']
     out = []
     for a, k, _, _ in episodes:

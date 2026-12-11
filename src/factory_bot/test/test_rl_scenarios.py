@@ -1,4 +1,4 @@
-"""Scenarios S1-S3 of docs/rl-scenarios.md: the arenas, the emergency schedule and the goal switch."""
+"""Scenarios S1-S3 of docs/phase2/rl-scenarios.md: the arenas, the emergency schedule and the goal switch."""
 import hashlib
 import math
 

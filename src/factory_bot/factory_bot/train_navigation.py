@@ -9,7 +9,7 @@ validation 500-509 while choosing settings, test 1000-1009 once they are frozen.
   ros2 run factory_bot train_navigation --algorithm ppo --output /tmp/ppo.zip
   ros2 run factory_bot train_navigation --algorithm double_dqn --backend c --output /tmp/dqn_c.npz
   ros2 run factory_bot train_navigation --algorithm ppo --backend rust --output /tmp/ppo_rust_tuned.npz \
-      --tuned ~/factory_ws/results/tuning/tuning.json        # the PSO-tuned settings (tune_navigation)
+      --tuned ~/factory_ws/results/phase2/tuning/tuning.json        # the PSO-tuned settings (tune_navigation)
 """
 import argparse
 from pathlib import Path
@@ -87,7 +87,7 @@ def build(algorithm, env, seed, settings=None):
 
 def train(algorithm, steps, seed, scenario='mixed', settings=None):
     """Train on ENVS parallel training-arena episodes for `steps` transitions, in the training
-    grammar ('mixed') or one of the scenarios of docs/rl-scenarios.md; settings as for build()."""
+    grammar ('mixed') or one of the scenarios of docs/phase2/rl-scenarios.md; settings as for build()."""
     th.set_num_threads(1)
     env = make_vec_env(make_env_class(), n_envs=ENVS, seed=seed + 1,
                        env_kwargs=dict(discrete=algorithm == 'double_dqn', scenario=scenario))
@@ -113,7 +113,7 @@ def main():
     parser.add_argument('--tuned', type=Path, metavar='TUNING_JSON',
                         help="train with the best settings of a tune_navigation run (its tuning.json)")
     parser.add_argument('--scenario', choices=arenas.SCENARIOS, default='mixed',
-                        help='training arenas: the mixed grammar (default) or one scenario of docs/rl-scenarios.md; '
+                        help='training arenas: the mixed grammar (default) or one scenario of docs/phase2/rl-scenarios.md; '
                              'emergency (goal switches) is Python-only')
     args = parser.parse_args()
     if args.steps < 10_000:
