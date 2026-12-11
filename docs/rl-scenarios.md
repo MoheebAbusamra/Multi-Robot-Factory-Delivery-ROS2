@@ -151,7 +151,7 @@ What the 5 seeds show:
 - **In C, Double DQN collides significantly less than PPO in every scenario:** 6.6 ± 5.5, 6.8 ± 5.6 and 11.8 ± 10.3 points fewer in S1, S2 and S3. It times out more, but not significantly. In Python the two collide equally often (the differences are within 2 points). The baseline's "PPO collides two to three times as often" held for seed 31 only, so the "Double DQN hesitates, PPO pushes on" pattern holds only for the C learners.
 - **The emergency is the hard scenario for both.** 39-48 % of the robots reach the emergency goal, only 18-27 % of the missions succeed, and collisions end 39-51 % of the S3 episodes.
 - **The C Double DQN scored higher than Stable-Baselines3's (exploratory).** C minus Python, with the same pooled t interval: +12.9 ± 12.7 points in S1, +8.9 ± 8.9 in S2 and +9.1 ± 9.4 in S3. The intervals only just exclude zero in S1 and S2, and with about 40 comparisons and no correction for multiple testing this is exploratory, not an established difference. For PPO, C leads by 1.0-4.2 points, which is not significant. The spread between seeds does not differ significantly between C and Python (F-test, p = 0.25-0.89). The two implementations differ in details that have not yet been compared one by one (see [rl-remaining-work.md](rl-remaining-work.md)).
-- **Conclusion.** For this task and training budget, the training seed, and possibly the implementation, matter more than the choice between Double DQN and PPO. The C Double DQN has the highest mean success and the fewest collisions of the untuned learners, but its lead over the others is not conclusive.
+- **Conclusion.** For this task and training budget, the training seed, and possibly the implementation, matter more than the choice between Double DQN and PPO. The C Double DQN has the highest mean success in S2 and S3 (C PPO is 0.5 points higher in S1) and the fewest collisions of the untuned learners, but its lead over the others is not conclusive.
 
 ## The factory: S1-S3 on a map no policy was trained on
 
@@ -221,7 +221,7 @@ With the course settings Double DQN collapsed completely on tuning seed 42 (no g
 | Double DQN, Python | +16.8 ± 11.9 | +12.8 ± 7.9 | +12.8 ± 8.2 | -3.6 / -2.7 / -0.4 | -13.2 / -10.2 / -12.4 |
 | Double DQN, C / Rust | +1.1 ± 8.7 | +1.8 ± 6.4 | +1.5 ± 7.2 | +0.3 / +0.4 / +2.1 | -1.3 / -2.3 / -3.7 |
 | PPO, Python | +10.1 ± 7.4 | +7.5 ± 5.8 | +8.0 ± 5.9 | -1.2 / +0.1 / +1.1 | -8.9 / -7.6 / -9.1 |
-| PPO, C / Rust | +6.9 ± 6.5 | +5.4 ± 4.6 | +7.2 ± 5.3 | -0.1 / +0.6 / +1.8 | -6.9 / -6.0 / -8.9 |
+| PPO, C / Rust | +6.9 ± 6.5 | +5.4 ± 4.6 | +7.2 ± 5.3 | -0.1 / +0.6 / +1.8 | -6.8 / -6.0 / -8.9 |
 
 Values are rounded half away from zero.
 
