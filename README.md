@@ -1,32 +1,74 @@
-# Factory Delivery Fleet
+<div align="center">
 
-**Two autonomous robots that deliver parts around a simulated factory, built with ROS 2 Jazzy and Gazebo Harmonic.**
+# Lost in Cargo · الضائع في زمن البضائع
+
+**A two-robot factory delivery fleet in ROS 2 and Gazebo, driven by classical planning (Phase 1) and by learned navigation with Double DQN, PPO and PSO (Phase 2).**
+
+![ROS 2 Jazzy](https://img.shields.io/badge/ROS_2-Jazzy-22314E?logo=ros)
+![Gazebo Harmonic](https://img.shields.io/badge/Gazebo-Harmonic-F58113)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![C](https://img.shields.io/badge/C-native_learners-A8B9CC?logo=c&logoColor=black)
+![Rust](https://img.shields.io/badge/Rust-native_learners-000000?logo=rust)
+![License: MIT](https://img.shields.io/badge/code-MIT-green)
+
+[**Phase 2 presentation**](https://lost-in-cargo-phase2.orthline--resentation.workers.dev/phase2/) ·
+[Method and results](docs/phase2/rl-scenarios.md) ·
+[Navigation modes and benchmarks](docs/phase2/navigation-mapping-modes.md) ·
+[Code sources](docs/sources.md)
+
+</div>
 
 You give the system delivery jobs ("take a part from STORES to ASSEMBLY_A"). A fleet manager decides which robot does each job. Each robot then:
 
-- plans its own route;
-- drives it while avoiding walls, a moving forklift, walking workers and dropped pallets;
+- finds its way, either along an A\* route or with a learned policy that drives straight from the lidar;
+- avoids walls, a moving forklift, walking workers and dropped pallets;
 - loads the cargo, delivers it, and goes home when there is nothing left to do.
 
-A traffic manager keeps the two robots from blocking each other. Emergencies jump the queue. Everything can be watched and controlled from a desktop dashboard.
+A traffic manager keeps the two robots from blocking each other. Emergencies jump the queue. Everything can be watched and controlled from a desktop dashboard ("Northline Control"). Everything runs inside ROS 2 and Gazebo; there is no standalone simulator.
 
-The dashboard offers Normal navigation (A\*/Dijkstra/BFS route + Pure Pursuit/PID) and three planner-free modes in the style of the course's Labs 7-9: Double DQN, PPO and Particle Swarm Optimization steer straight from the lidar (plus "zone beams" for the restricted zones) to the goal, with no route, each in Python, C and Rust versions. Lab 9's hybrid is there too: gap following drives, and the learned policy takes over when the robot is stuck or close to an obstacle. Mapping runs in Python, C or legacy SLAM Toolbox. See [setup, test steps and benchmark results](docs/phase2/navigation-mapping-modes.md).
-
-Everything runs inside ROS 2 and Gazebo; there is no standalone simulator.
+**Course:** AI Planning for Robotics Systems (2026–27), BUE.
+**Team:** Moheeb Abusamra · Mohamed Abdelsalam · Mustafa Tarek · Judy Tarek.
+**Teaching assistants:** Saba, Farah.
 
 ## The project in two phases
 
 | | Phase 1: classical fleet | Phase 2: learned navigation |
 |---|---|---|
 | **Question** | Can two robots map the factory, localise, plan and deliver jobs safely together? | Can a policy learned from lidar alone drive to a goal, and how do Double DQN and PPO compare? |
-| **Methods** | Mapping (SLAM, OGM), ICP localisation, A\*/Dijkstra/BFS, Pure Pursuit/PID, fleet and traffic managers, dashboard | Double DQN, PPO and PSO in Python, C and Rust; gap-following hybrid; three scenarios (static, dynamic, emergency); 5-seed study; PSO hyperparameter tuning; mapping and SLAM in C |
+| **Methods** | Mapping (SLAM, OGM), ICP localisation, A\*/Dijkstra/BFS, Pure Pursuit/PID, fleet and traffic managers, dashboard | Double DQN and PPO in Python (Stable-Baselines3), C and Rust; three scenarios (static, dynamic, emergency); 5-seed study; PSO hyperparameter tuning; PSO as an online controller; gap-following hybrid; mapping and SLAM in C |
 | **Main code** | `src/factory_bot/factory_bot/` (all modules not listed for Phase 2) | `navigation_env.py`, `navigation_arenas.py`, `navigation_policies.py`, `navigation_hybrid.py`, `native_navigation.py`, `train_navigation.py`, `tune_navigation.py`, `seed_study.py`, `factory_scenarios.py`, `benchmark_navigation.py`, `native_mapping.py`, `benchmark_mapping.py`, `slam.py`; packages `factory_navigation_c`, `factory_navigation_rust`, `factory_mapping_c` |
-| **Trained models** | none | `src/factory_bot/config/*.npz`, `*.zip` |
+| **Trained models** | none | 12 models in `src/factory_bot/config/` (seed 31); all 5 seeds in `results/phase2/seed_study/models/` |
 | **Docs** | this README | [`docs/phase2/rl-scenarios.md`](docs/phase2/rl-scenarios.md) (method and results), [`docs/phase2/navigation-mapping-modes.md`](docs/phase2/navigation-mapping-modes.md) (modes, mapping, benchmarks) |
 | **Results** | [`results/phase1/`](results/phase1/) | [`results/phase2/`](results/phase2/) |
 | **Scripts** | [`scripts/phase1/`](scripts/phase1/): factory and asset generation (authoring only) | [`scripts/phase2/`](scripts/phase2/): Gazebo scenario runs, model switching, videos |
 
-Both phases share one ROS 2 workspace and one launch: Phase 2's modes are extra choices in the same navigator and dashboard. [`docs/sources.md`](docs/sources.md) lists the code adapted from the course material.
+Both phases share one ROS 2 workspace and one launch: Phase 2's modes are extra choices in the same navigator and dashboard.
+
+## Phase 2 in brief
+
+A learned policy gets **no map and no route**. Every 0.1 s it sees **29 numbers**: 24 lidar beams (with the restricted zones added as virtual "zone beams"), the goal's distance and the sine and cosine of its bearing (from ICP), and the robot's own speed and turn rate. It outputs a speed and a turn: one of 6 moves for Double DQN, a continuous pair for PPO.
+
+Policies are trained in randomly generated factory-like halls (seeds 0–99), tuned on validation halls (500–509) and tested once on held-out halls (1000–1009). The real factory is never used for training.
+
+| Scenario | What happens |
+|---|---|
+| **S1 static** | Walls, racks, machines and restricted zones only |
+| **S2 dynamic** | Two people walk across the hall (in Gazebo: the forklift and two workers) |
+| **S3 emergency** | 2–6 s into a trip an emergency goal replaces the routine one; the mission succeeds when both are reached in order. In Gazebo the fleet scheduler interrupts a robot |
+
+**Headline results** (details and every number in [`docs/phase2/rl-scenarios.md`](docs/phase2/rl-scenarios.md)):
+
+- **Double DQN vs PPO:** with 5 training seeds and 640 test episodes per scenario, **neither is significantly better** in any scenario. The training seed alone moves S1 success by up to 28 points.
+- **PSO tuning** (3 hyperparameters per algorithm, validation only): test success rose by **5–17 points for three of the four learners**, mostly through fewer timeouts.
+
+  | Algorithm | Tuned settings (default → tuned) | Validation success |
+  |---|---|---|
+  | Double DQN | learning rate 3e-4 → 1.56e-4, exploration fraction 0.70 → 0.63, target update 1000 → 3179 | 30.2 % → 68.2 % |
+  | PPO | learning rate 3e-4 → 3.57e-4, clip range 0.20 → 0.103, entropy coefficient 0.005 → 0.0126 | 56.3 % → 66.6 % |
+
+- **Real factory map** (21 trips, never seen in training): A\* with Pure Pursuit or PID reaches 81–100 %; the best tuned policy reaches 89 % (S1), 83 % (S2) and 59 % (S3). Learned policies stall behind long obstacles because they have no map or memory.
+- **Gazebo, two robots at once:** tuned PPO (C) reached 6/6, 6/6 goals and delivered 3/3 jobs in S1–S3; tuned Double DQN (C) 5/6, 5/6 and 3/3 (latest attempt per scenario; ICP lost localization in some earlier attempts when the VM was overloaded, and every attempt is listed in the docs). All 12 learned models can be switched in on a running robot.
+- **C and Rust:** our own learners train 1.7–2.9× faster than Stable-Baselines3, decide in 5–8 µs, and produce bit-identical weights to each other.
 
 ---
 
@@ -39,14 +81,15 @@ Both phases share one ROS 2 workspace and one launch: Phase 2's modes are extra 
 5. [Run the project, step by step](#5-run-the-project-step-by-step)
 6. [Your first delivery](#6-your-first-delivery)
 7. [Scenarios to try](#7-scenarios-to-try)
-8. [Launch options](#8-launch-options)
-9. [Stopping](#9-stopping)
-10. [Where results are saved](#10-where-results-are-saved)
-11. [How it works](#11-how-it-works)
-12. [Project structure](#12-project-structure)
-13. [Tests and benchmarks](#13-tests-and-benchmarks)
-14. [Troubleshooting](#14-troubleshooting)
-15. [Credits and licence](#15-credits-and-licence)
+8. [Learned navigation (Phase 2)](#8-learned-navigation-phase-2)
+9. [Launch options](#9-launch-options)
+10. [Stopping](#10-stopping)
+11. [Where results are saved](#11-where-results-are-saved)
+12. [How it works](#12-how-it-works)
+13. [Project structure](#13-project-structure)
+14. [Tests and benchmarks](#14-tests-and-benchmarks)
+15. [Troubleshooting](#15-troubleshooting)
+16. [Credits and licence](#16-credits-and-licence)
 
 ---
 
@@ -110,6 +153,12 @@ ROS packages used: `ros_gz` (sim, bridge, interfaces), `gz_ros2_control`, `ros2_
 
 Python packages used: `numpy`, `yaml`, `matplotlib`, `pygame`, `PIL` (Pillow) and `PyQt5`.
 
+**Phase 2 (learned navigation) also needs:**
+
+- `stable-baselines3` (brings `torch` and `gymnasium`) and `pyswarms==1.3.0`, installed with pip (see [section 4.2](#42-install-dependencies));
+- a C compiler and CMake for `factory_navigation_c` and `factory_mapping_c` (installed with ROS 2);
+- the Rust toolchain (`cargo`, for example from [rustup](https://rustup.rs)) for `factory_navigation_rust`.
+
 ---
 
 ## 4. Install and build (once)
@@ -119,12 +168,12 @@ Python packages used: `numpy`, `yaml`, `matplotlib`, `pygame`, `PIL` (Pillow) an
 Several tools save results to `~/factory_ws/results`, so clone the repository as `~/factory_ws`:
 
 ```bash
-git clone https://github.com/MoheebAbusamra/RoboticsProjectAI.git ~/factory_ws
+git clone https://github.com/MoheebAbusamra/Multi-Robot-Factory-Delivery-ROS2.git ~/factory_ws
 cd ~/factory_ws
 ```
 
 > If you already have the repository somewhere else, link it instead:
-> `ln -s /path/to/RoboticsProjectAI ~/factory_ws`
+> `ln -s /path/to/Multi-Robot-Factory-Delivery-ROS2 ~/factory_ws`
 
 ### 4.2 Install dependencies
 
@@ -143,6 +192,13 @@ sudo apt install -y ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-co
   ros-jazzy-nav2-map-server ros-jazzy-nav2-lifecycle-manager ros-jazzy-nav2-msgs ros-jazzy-slam-toolbox \
   ros-jazzy-xacro ros-jazzy-robot-state-publisher ros-jazzy-rviz2 ros-jazzy-rosbag2-storage-mcap \
   python3-numpy python3-yaml python3-matplotlib python3-pygame python3-pil python3-pyqt5 python3-pytest
+```
+
+For the Phase 2 learned modes:
+
+```bash
+python3 -m pip install --user --break-system-packages stable-baselines3 pyswarms==1.3.0
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # Rust toolchain, if cargo is missing
 ```
 
 ### 4.3 Build
@@ -354,7 +410,98 @@ RViz shows the map, both robots, their lidar scans and their planned routes.
 
 ---
 
-## 8. Launch options
+## 8. Learned navigation (Phase 2)
+
+### 8.1 Choose a navigation mode
+
+Every robot's navigator can drive in any of these modes:
+
+| Mode | What drives |
+|---|---|
+| `pure_pursuit`, `pid` | A\* (or Dijkstra, BFS) route followed by Pure Pursuit or PID: the classical baseline |
+| `double_dqn`, `ppo` | Stable-Baselines3 models (Python), default settings |
+| `double_dqn_c`, `ppo_c` | Our C learners' models |
+| `double_dqn_rust`, `ppo_rust` | Our Rust learners' models (weights identical to C's) |
+| `double_dqn_tuned`, `ppo_tuned` | Python models trained with the PSO-tuned settings |
+| `double_dqn_c_tuned`, `ppo_c_tuned` | C models trained with the PSO-tuned settings |
+| `double_dqn_rust_tuned`, `ppo_rust_tuned` | Rust models trained with the PSO-tuned settings |
+| `pso`, `pso_c`, `pso_rust` | PSO as an online controller: 16 particles search a speed and turn every 0.1 s (not RL, no training) |
+| `gap`, `hybrid_<mode>` | Gap following, alone or with a learned mode taking over when stuck or within 0.45 m of an obstacle |
+
+You can pick the mode in four places:
+
+```bash
+./run.sh gui:=false controller:=ppo_c_tuned                          # at launch, for the whole fleet
+ros2 param set /robot1/navigator controller double_dqn_c_tuned       # on a running robot (next goal)
+ros2 run factory_bot send_job STORES ASSEMBLY_A --controller ppo_rust     # for one job
+ros2 run factory_bot call_emergency ASSEMBLY_B --controller ppo_tuned     # for one emergency
+```
+
+The dashboard's navigation settings offer the same choices.
+
+In the learned modes the robot still localises with ICP: the policy needs its map position for the goal's direction and for the zone beams. There is no A\* route, no replanning and no backing up. The navigator keeps its safety checks: no forward motion with something closer than 0.35 m in front, no reversing without a clear rear scan, and the goal fails after 30 s blocked or the time limit (240 s by default).
+
+### 8.2 Shipped models
+
+| File in `src/factory_bot/config/` | Algorithm | Implementation | Settings |
+|---|---|---|---|
+| `double_dqn.zip`, `double_dqn_tuned.zip` | Double DQN | Python (SB3) | default, PSO-tuned |
+| `ppo.zip`, `ppo_tuned.zip` | PPO | Python (SB3) | default, PSO-tuned |
+| `double_dqn_c.npz`, `double_dqn_c_tuned.npz` | Double DQN | C | default, PSO-tuned |
+| `ppo_c.npz`, `ppo_c_tuned.npz` | PPO | C | default, PSO-tuned |
+| `double_dqn_rust.npz`, `double_dqn_rust_tuned.npz` | Double DQN | Rust | default, PSO-tuned |
+| `ppo_rust.npz`, `ppo_rust_tuned.npz` | PPO | Rust | default, PSO-tuned |
+
+All are trained with seed 31 for 3 million transitions. The models for seeds 31–35 used in the study are in [`results/phase2/seed_study/models/`](results/phase2/seed_study/models/).
+
+### 8.3 Run the three scenarios in Gazebo with both robots
+
+```bash
+scripts/phase2/gazebo_scenarios.sh pure_pursuit double_dqn_c_tuned ppo_c_tuned   # S1, S2, S3 per mode, fresh simulator each
+scripts/phase2/switch_demo.sh double_dqn double_dqn_c double_dqn_rust ppo ppo_c ppo_rust   # switch robot1 live, one leg per mode
+VIDEO=1 scripts/phase2/gazebo_scenarios.sh ppo_c_tuned                            # also record an overhead video
+python3 scripts/phase2/scenario_report.py table \
+  --csv ~/factory_ws/results/phase2/gazebo_scenarios/gazebo_scenarios.csv          # print the result tables
+```
+
+In these runs, learned-mode goals give up after 150 simulated seconds (`MAPLESS_TIMEOUT`), because the VM runs slower than real time. A run is stopped and repeated if ICP loses localization. The recorded videos (1280 × 720, 15 fps) are delivered with the report, not kept in the repository.
+
+### 8.4 Reproduce the training, tuning and study
+
+```bash
+source ~/factory_ws/env.sh
+python3 -m pip install --user --break-system-packages stable-baselines3 pyswarms==1.3.0   # once
+
+# train one model (Python, C or Rust backend; optionally with the tuned settings)
+OPENBLAS_NUM_THREADS=1 ros2 run factory_bot train_navigation --algorithm ppo --backend rust \
+  --tuned ~/factory_ws/results/phase2/tuning/tuning.json --output /tmp/ppo_rust_tuned.npz
+
+# PSO tuning on the validation halls only (8 particles x 6 iterations, 2 seeds each)
+python3 -m factory_bot.tune_navigation --algorithm ppo
+python3 -m factory_bot.tune_navigation --algorithm double_dqn
+
+# 5-seed study on the held-out test halls, C/Rust parity check, and the factory-map scenarios
+python3 -m factory_bot.seed_study --jobs ppo:c:32 ppo:c_tuned:32 double_dqn:sb3_tuned:33 ...
+python3 -m factory_bot.seed_study --parity 31 32 --summary
+python3 -m factory_bot.factory_scenarios --workers 4
+
+# Python vs C vs Rust: same simulator, speed, held-out scores
+ros2 run factory_bot benchmark_navigation
+```
+
+Phase 2 tools write to `~/factory_ws/results/phase2/`. The repository's copies of the results are in [`results/phase2/`](results/phase2/):
+
+| Folder | Contents |
+|---|---|
+| `seed_study/` | `seed_study.json` (all configurations × 5 seeds × 3 scenarios), parity checks, models for seeds 31–35 |
+| `tuning/`, `tuning_double_dqn/` | `tuning.json`: every PSO particle, the default and the best settings |
+| `factory_scenarios/` | `factory_scenarios.json`: the 21 factory trips per scenario, learned models and A\* baselines |
+| `gazebo_scenarios/` | `gazebo_scenarios.csv` (every two-robot Gazebo attempt), `switch_demo.csv` |
+| `navigation_comparison/` | Arena and backend benchmarks (`backends.json`), hybrid and risk sweep, Gazebo tours, figures |
+
+---
+
+## 9. Launch options
 
 All options are passed to `./run.sh` as `name:=value`.
 
@@ -390,7 +537,7 @@ ros2 run factory_bot dashboard
 
 ---
 
-## 9. Stopping
+## 10. Stopping
 
 Press **Ctrl+C** in the terminal running `./run.sh`. This stops everything it started. Closing only the dashboard leaves the simulation running.
 
@@ -406,7 +553,7 @@ Always stop the previous run before starting a new one.
 
 ---
 
-## 10. Where results are saved
+## 11. Where results are saved
 
 The tools write to `~/factory_ws/results/`, which git ignores, so a new run never overwrites the results kept in the repository. The results kept in the repository are sorted by phase:
 
@@ -430,7 +577,7 @@ Files the Phase 1 tools write:
 
 ---
 
-## 11. How it works
+## 12. How it works
 
 ### One delivery, message by message
 
@@ -469,7 +616,7 @@ fleet_manager --/fleet/state--> dashboard, traffic_manager, cargo_manager
 
 ---
 
-## 12. Project structure
+## 13. Project structure
 
 ```text
 factory_ws/
@@ -500,7 +647,7 @@ factory_ws/
 
 ---
 
-## 13. Tests and benchmarks
+## 14. Tests and benchmarks
 
 **Unit tests** (no Gazebo needed):
 
@@ -508,6 +655,12 @@ factory_ws/
 source ~/factory_ws/env.sh
 cd ~/factory_ws/src/factory_bot
 python3 -m pytest test/test_{controllers,icp,live_layer,ogm,planners,planning_grid,routes,scheduler,factory_layout,traffic,backup_recovery,pallet_placement}.py -q
+```
+
+**Phase 2 unit tests** (the native ones need the C and Rust packages built):
+
+```bash
+python3 -m pytest test/test_{rl_scenarios,seed_study,tuning_factory,native_navigation_modes,hybrid_navigation}.py -q
 ```
 
 **Offline benchmarks** (no Gazebo needed; results go to `~/factory_ws/results/`):
@@ -542,7 +695,7 @@ ros2 run factory_bot traffic_test --ros-args -p use_sim_time:=true -p 'rules:="o
 
 ---
 
-## 14. Troubleshooting
+## 15. Troubleshooting
 
 | Problem | What to do |
 |---|---|
@@ -557,10 +710,12 @@ ros2 run factory_bot traffic_test --ros-args -p use_sim_time:=true -p 'rules:="o
 
 ---
 
-## 15. Credits and licence
+## 16. Credits and licence
 
 - Python code: MIT licence (see `src/factory_bot/package.xml`).
 - 3D models: Sketchfab assets under **CC BY 4.0**. Creators and changes are listed in [`SKETCHFAB_CREDITS.md`](src/factory_bot/models/industrial_factory/SKETCHFAB_CREDITS.md). Textures are from ambientCG (**CC0**). The asset licences are separate from the code licence.
+- Code adapted from the course material is listed in [`docs/sources.md`](docs/sources.md).
 - Built on ROS 2 Jazzy, Gazebo Harmonic, ros2_control, Nav2 map server and SLAM Toolbox.
+- Team: Moheeb Abusamra, Mohamed Abdelsalam, Mustafa Tarek, Judy Tarek. Teaching assistants: Saba, Farah.
 - Course project for **AI Planning for Robotics Systems (2026–27)**. Course labs: [farahaymen/AI-Planning-for-Robotics-Systems-2026-27](https://github.com/farahaymen/AI-Planning-for-Robotics-Systems-2026-27).
 
