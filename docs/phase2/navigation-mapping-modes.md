@@ -271,7 +271,7 @@ Lab 9's disturbed run (validation arenas, Gaussian noise 0.04 on every observati
 
 No trip timed out. In the factory the navigator's proximity stop halts the robot at obstacles, so even the course's rule fires and every hybrid beats gap following alone. With the risk rule the PPO and PSO hybrids reach more goals than the policies alone, and Double DQN (C) as many. The Double DQN (Python) hybrid reaches fewer (14 against 17), and every hybrid still collides more than its policy alone. One trip, Gap + PPO from HOME_1 to ASSEMBLY_B, spent 9 s inside a no-go zone on its way. The zone beams make zones look like walls, but neither gap following nor the policies are guaranteed to respect them, and the kinematic test does not stop a robot at a zone edge.
 
-**Gazebo tour** (the station tour from the section above, with the risk rule). Each tour started from a freshly restarted simulator at the spawn point. The rows are in `results/phase2/navigation_comparison/hybrid_risk/gazebo_nav.csv` and the navigator logs in `lab9_risk/gazebo_logs/`:
+**Gazebo tour** (the station tour from the section above, with the risk rule). Each tour started from a freshly restarted simulator at the spawn point. The rows are in `results/phase2/navigation_comparison/hybrid_risk/gazebo_nav.csv` (the navigator logs were not kept):
 
 | Mode | Reached | TOOL_CRIB | STORES | ASSEMBLY_A | ASSEMBLY_B | HOME_1 | Total | Hand-overs |
 | --- | ---: | --- | --- | --- | --- | --- | ---: | ---: |

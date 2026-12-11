@@ -20,7 +20,7 @@ parser.add_argument('--source', type=Path, default=Path('work/base'))
 args = parser.parse_args(argv)
 ROOT = args.root.resolve()
 SOURCE = args.source if args.source.is_absolute() else ROOT / args.source
-sys.path.insert(0,str(ROOT/'scripts'))
+sys.path.insert(0,str(ROOT/'scripts'/'phase1'))
 from detail_assets import add_details, add_robot_details, configure_surface_detail, baked_copy
 PKG = ROOT / 'src/factory_bot'
 FACTORY = PKG / 'models/industrial_factory'

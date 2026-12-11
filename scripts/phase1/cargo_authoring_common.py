@@ -16,7 +16,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
 args = parser.parse_args(argv)
 ROOT = args.root.resolve()
-sys.path.insert(0,str(ROOT/'scripts'))
+sys.path.insert(0,str(ROOT/'scripts'/'phase1'))
 from detail_assets import add_details, add_robot_details, configure_surface_detail, baked_copy
 PKG = ROOT / 'src/factory_bot'
 FACTORY = PKG / 'models/industrial_factory'
