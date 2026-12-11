@@ -1,0 +1,8 @@
+{
+ "algorithm": "double_dqn",
+ "backend": "c",
+ "seed": 31,
+ "steps": 3000000,
+ "train_seconds": null,
+ "source": "config/double_dqn_c.npz"
+}

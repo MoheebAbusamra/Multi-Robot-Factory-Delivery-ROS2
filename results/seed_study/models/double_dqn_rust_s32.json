@@ -1,0 +1,7 @@
+{
+ "algorithm": "double_dqn",
+ "backend": "rust",
+ "seed": 32,
+ "steps": 3000000,
+ "train_seconds": 558.912550823
+}

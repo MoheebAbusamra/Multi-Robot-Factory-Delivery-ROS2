@@ -1,0 +1,7 @@
+{
+ "algorithm": "ppo",
+ "backend": "sb3",
+ "seed": 32,
+ "steps": 3000000,
+ "train_seconds": 937.6348830690004
+}

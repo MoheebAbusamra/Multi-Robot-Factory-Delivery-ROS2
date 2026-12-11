@@ -1,0 +1,7 @@
+{
+ "algorithm": "ppo",
+ "backend": "rust",
+ "seed": 32,
+ "steps": 3000000,
+ "train_seconds": 501.7242366669998
+}
